@@ -1,7 +1,7 @@
 ---
 apic:
   tenants:
-    - name: 'adossant'
+    - name: adossant
       application_profiles:
         - name: 'network-segments'
           endpoint_groups:

@@ -1,7 +1,7 @@
 # Overwrite default values here
 
-defaults:
+# defaults:
 #   apic:
-#     tenants:
+    # tenants: adossant
 #       bridge_domains:
 #         unicast_routing: false
