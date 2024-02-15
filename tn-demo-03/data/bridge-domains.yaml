@@ -42,3 +42,16 @@ apic:
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 ####################################################################
+        - name: 10.0.73.0_24
+          # alias: internal-vrf
+          unknown_unicast: proxy
+          vrf: vrf-01
+          subnets:
+            - ip: 10.0.73.1/24
+              # public: true
+              # private: false
+              # shared: true
+              nd_ra_prefix: false
+          dhcp_labels:
+            - dhcp_relay_policy: dhcp.uktme.cisco.com
+####################################################################
