@@ -1,13 +1,13 @@
 ---
 apic:
   tenants:
-    - name: demo-03
+    - name: demo-04
       vrfs:
         - name: vrf-01
           description: configured with NAC
           # enforcement_preference: unenforced
           # alias: internal-vrf
-          # transit_route_tag_policy: demo-03.vrf-01
+          # transit_route_tag_policy: demo-04.vrf-01
 ####################################################################
           contracts:
             providers: 
@@ -20,7 +20,7 @@ apic:
               - permit-from-lab-desktops
 ####################################################################
           leaked_internal_prefixes:
-            - prefix: 10.0.71.0/24
+            - prefix: 10.0.81.0/24
               public: true
               destinations:
                 - tenant: shared-services
@@ -28,7 +28,7 @@ apic:
                   public: true
                   description: Leaked to shared-services:vrf-01 and advertised externally
 ####################################################################
-            - prefix: 10.0.72.0/24
+            - prefix: 10.0.82.0/24
               public: true
               destinations:
                 - tenant: shared-services

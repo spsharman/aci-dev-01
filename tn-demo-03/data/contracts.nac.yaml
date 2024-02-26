@@ -5,11 +5,19 @@ apic:
       contracts:
 ####################################################################
         - name: intra-tenant
-          scope: tenant
+          scope: global
           subjects:
             - name: permit-src-any-dst-any
               filters: 
                 - filter: permit-src-any-dst-any
+####################################################################
+        - name: permit-to-all-applications
+          scope: tenant
+          subjects:
+            - name: permit-src-any-dst-any
+              filters:
+                - filter: permit-src-any-dst-any
+        #       service_graph: ftdv-02-adapter-8-gig-0-5
 ####################################################################
         - name: permit-to-tn-demo-03
           scope: tenant

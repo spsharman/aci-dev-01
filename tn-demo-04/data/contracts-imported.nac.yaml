@@ -1,8 +1,8 @@
-############################## This file imports contracts to the demo-03 tenant
+############################## This file imports contracts to the demo-04 tenant
 ---
 apic:
   tenants:
-    - name: demo-03
+    - name: demo-04
       imported_contracts:
 ############################## Imported contracts from tenant shared-services
         - name: permit-from-lab-desktops

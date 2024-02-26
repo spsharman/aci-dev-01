@@ -14,6 +14,7 @@ apic:
               - intra-tenant
             consumers:
               - intra-tenant
+              - permit-to-all-applications
             imported_consumers:
               - permit-to-core-services
               - permit-from-core-services
@@ -29,6 +30,14 @@ apic:
                   description: Leaked to shared-services:vrf-01 and advertised externally
 ####################################################################
             - prefix: 10.0.72.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+                  public: true
+                  description: Leaked to shared-services:vrf-01 and advertised externally
+####################################################################
+            - prefix: 10.0.73.0/24
               public: true
               destinations:
                 - tenant: shared-services
