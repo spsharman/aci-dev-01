@@ -408,6 +408,17 @@ apic:
                   - permit-to-192.168.11.0_24
                   - permit-to-192.168.12.0_24
 
+            - name: lab-desktops-subnets
+              subnets:
+                - prefix: 10.237.97.160/28
+                  name: lab-desktops
+                  shared_route_control: true
+                  shared_security: true
+                  import_security: true
+              contracts:
+                consumers:
+                  - permit-to-192.168.10.0_24
+
 # Bridge Domains
       bridge_domains:
         - name: 192.168.10.0_24
