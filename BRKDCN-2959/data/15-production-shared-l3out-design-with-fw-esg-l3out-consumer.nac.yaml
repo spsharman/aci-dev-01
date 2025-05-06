@@ -9,15 +9,15 @@ apic:
       managed: false
 
       imported_contracts:
-        - name: permit-to-BRKDCN-2959-application-01-all-services
+        - name: permit-to-tn-BRKDCN-2959-application-01-all-services
           tenant: BRKDCN-2959
           contract: permit-to-application-01-all-services
 
-        - name: permit-to-BRKDCN-2959-application-02-all-services
+        - name: permit-to-tn-BRKDCN-2959-application-02-all-services
           tenant: BRKDCN-2959
           contract: permit-to-application-02-all-services
 
-        - name: permit-to-BRKDCN-2959-application-03-all-services
+        - name: permit-to-tn-BRKDCN-2959-application-03-all-services
           tenant: BRKDCN-2959
           contract: permit-to-application-03-all-services
 
@@ -164,6 +164,35 @@ apic:
               filters:
                 - filter: src-any-dst-any
 
+      imported_contracts:
+        - name: deny-to-shared-services-all-external-subnets
+          tenant: shared-services
+          contract: deny-to-all-external-subnets
+
+        - name: deny-to-shared-services-core-services
+          tenant: shared-services
+          contract: deny-to-core-services
+
+        - name: deny-to-shared-services-lab-desktops
+          tenant: shared-services
+          contract: deny-to-lab-desktops
+
+        - name: permit-to-shared-services-all-external-subnets
+          tenant: shared-services
+          contract: permit-to-all-external-subnets
+
+        - name: permit-from-shared-services-core-services
+          tenant: shared-services
+          contract: permit-from-core-services
+
+        - name: permit-to-shared-services-core-services
+          tenant: shared-services
+          contract: permit-to-core-services
+
+        - name: permit-from-shared-services-lab-desktops
+          tenant: shared-services
+          contract: permit-from-lab-desktops
+
 # VRFs
       vrfs:
         - name: vrf-01
@@ -196,6 +225,10 @@ apic:
               - intra-vrf
             consumers:
               - intra-vrf
+            imported_consumers:
+              - deny-to-shared-services-all-external-subnets
+              - deny-to-shared-services-core-services
+              - deny-to-shared-services-lab-desktops
 
 # Bridge Domains
       bridge_domains:
