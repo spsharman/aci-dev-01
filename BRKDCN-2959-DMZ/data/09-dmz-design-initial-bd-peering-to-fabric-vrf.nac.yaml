@@ -332,12 +332,6 @@ apic:
         - name: 172.16.11.0_24
           alias: dmz-subnet
           vrf: vrf-01
-          unknown_unicast: proxy
-          subnets:
-            - ip: 172.16.11.1/24
-              public: true
-          l3outs:
-            - BRKDCN-2959-DMZ.vrf-01-ospf-peering
 
         - name: 172.16.12.0_24
           alias: dmz-subnet
