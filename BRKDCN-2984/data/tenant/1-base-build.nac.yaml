@@ -39,6 +39,30 @@ apic:
               filters:
                 - filter: 'ipv4-src-any-dst-any'
 
+        - name: permit-to-192.168.10.0_24 # description: scope: context subjects: - name: permit-src-any-dst-any filters: - filter: 'ipv4-src-any-dst-any' - name: permit-to-192.168.11.0_24 # description: scope: context subjects: - name: permit-src-any-dst-any filters: - filter: 'ipv4-src-any-dst-any' - name: permit-to-192.168.12.0_24 # description: scope: context subjects: - name: permit-src-any-dst-any filters: - filter: 'ipv4-src-any-dst-any'
+          # description: 
+          scope: context
+          subjects:
+            - name: permit-src-any-dst-any
+              filters:
+                - filter: 'ipv4-src-any-dst-any'
+
+        - name: permit-to-192.168.11.0_24 # description: scope: context subjects: - name: permit-src-any-dst-any filters: - filter: 'ipv4-src-any-dst-any' - name: permit-to-192.168.11.0_24 # description: scope: context subjects: - name: permit-src-any-dst-any filters: - filter: 'ipv4-src-any-dst-any' - name: permit-to-192.168.12.0_24 # description: scope: context subjects: - name: permit-src-any-dst-any filters: - filter: 'ipv4-src-any-dst-any'
+          # description: 
+          scope: context
+          subjects:
+            - name: permit-src-any-dst-any
+              filters:
+                - filter: 'ipv4-src-any-dst-any'
+
+        - name: permit-to-192.168.12.0_24 # description: scope: context subjects: - name: permit-src-any-dst-any filters: - filter: 'ipv4-src-any-dst-any' - name: permit-to-192.168.11.0_24 # description: scope: context subjects: - name: permit-src-any-dst-any filters: - filter: 'ipv4-src-any-dst-any' - name: permit-to-192.168.12.0_24 # description: scope: context subjects: - name: permit-src-any-dst-any filters: - filter: 'ipv4-src-any-dst-any'
+          # description: 
+          scope: context
+          subjects:
+            - name: permit-src-any-dst-any
+              filters:
+                - filter: 'ipv4-src-any-dst-any'
+
 # VRFs
       vrfs:
         - name: vrf-01
@@ -116,6 +140,12 @@ apic:
                 - name: hx-dev-01-vds-01
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
+              contracts:
+                providers: 
+                  - permit-to-192.168.10.0_24
+                consumers:
+                  - permit-to-192.168.11.0_24
+                  - permit-to-192.168.12.0_24
 
             - name: '192.168.11.0_24'
               # alias:
@@ -124,6 +154,12 @@ apic:
                 - name: hx-dev-01-vds-01
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
+              contracts:
+                providers: 
+                  - permit-to-192.168.11.0_24
+                consumers: 
+                  - permit-to-192.168.10.0_24
+                  - permit-to-192.168.12.0_24
 
             - name: '192.168.12.0_24'
               # alias:
@@ -132,6 +168,12 @@ apic:
                 - name: hx-dev-01-vds-01
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
+              contracts:
+                providers: 
+                  - permit-to-192.168.12.0_24
+                consumers: 
+                  - permit-to-192.168.10.0_24
+                  - permit-to-192.168.11.0_24
 
         - name: 'application-staging'
           description: 'ESGs are used to define security groups' 
