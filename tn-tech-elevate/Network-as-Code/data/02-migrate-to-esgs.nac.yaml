@@ -1,8 +1,19 @@
 # Notes:
-#
-# Description: Build v01 delta from v00. Splits the tenant into outside and inside VRFs (vrf-01 and vrf-02), moves internal bridge domains to vrf-02, adds leaked_external_prefixes default-route intent, and adds the external-subnet contract for inside-to-outside access.
 
-# subnet 10.5.0.0/21
+# Subnet 10.5.0.0/21
+
+# ESG/Contract relationships:
+
+# An ESG can be a provider or consumer of a contract. Additionally the ESG can have an intra ESG contract applied. 
+
+# - If an ESG is the provider of a contract the contract name is `permit to-<application-profile-name.ESG-name>`
+# - If an ESG is the consumer of a contract the contract name is `permit from-<application-profile-name.ESG-name>`
+# - If an ESG has an intra ESG contract applied, the contract name is `permit-intra-<application-profile-name.ESG-name>`
+
+# Description: Build v02 delta from v00. 
+
+# Add an external VRF (vrf-02) and moves the external connectivity from VRF-01 to VRF-02. Adds route leaking between VRFs and an external route-map to advertise subnets directly attached to VRF-01, or learned by VRF-01 (from k8s) to the outside. 
+
 ---
 apic:
   tenants:
@@ -129,7 +140,15 @@ apic:
               filters: 
                 - filter: src-any-dst-any
 
-        - name: permit-to-all-external-subnets-from-esg-all-epgs
+        - name: permit-inbound-to-epg-mapped-security-groups.all-epgs
+          description: esg-all-epgs is the contract Provider
+          scope: tenant
+          subjects:
+            - name: permit-src-any-dst-any
+              filters: 
+                - filter: src-any-dst-any
+
+        - name: permit-outbound-from-epg-mapped-security-groups.all-epgs
           description: esg-all-epgs is the contract Consumer
           scope: tenant
           subjects:
@@ -137,16 +156,32 @@ apic:
               filters: 
                 - filter: src-any-dst-any
 
-        - name: permit-to-k8s-nodes
-          description: permit to k8s nodes
+        - name: permit-inbound-to-k8s-nodes.all-k8s-nodes
+          description: k8s nodes is the contract Provider
           scope: tenant
           subjects:
             - name: permit-src-any-dst-any
               filters: 
                 - filter: src-any-dst-any
 
-        - name: permit-to-k8s-applications
-          description: permit to k8s applications
+        - name: permit-outbound-from-k8s-nodes.all-k8s-nodes
+          description: k8s nodes is the contract Consumer
+          scope: tenant
+          subjects:
+            - name: permit-src-any-dst-any
+              filters: 
+                - filter: src-any-dst-any
+
+        - name: permit-inbound-to-k8s-applications.all-k8s-applications
+          description: k8s applications is the contract Provider
+          scope: tenant
+          subjects:
+            - name: permit-src-any-dst-any
+              filters: 
+                - filter: src-any-dst-any
+
+        - name: permit-outbound-from-k8s-applications.all-k8s-applications
+          description: k8s applications is the contract Consumer
           scope: tenant
           subjects:
             - name: permit-src-any-dst-any
@@ -686,8 +721,9 @@ apic:
                   endpoint_group: 10.5.2.0_24
               contracts:
                 consumers:
-                  - permit-to-all-external-subnets-from-esg-all-epgs
-                  - permit-to-k8s-applications
+                  - permit-to-k8s-applications.all-k8s-applications
+                providers:
+                  - permit-from-epg-mapped-security-groups.all-epgs
 
         - name: 'external-subnets'
           description: 'ESGs are used to define security groups' 
@@ -701,10 +737,13 @@ apic:
                   shared: true
               contracts:
                 consumers:
-                  - permit-to-k8s-nodes
-                  - permit-to-k8s-applications
+                  - permit-to-k8s-nodes.all-k8s-nodes
+                  - permit-to-k8s-applications.all-k8s-applications
+                  - permit-to-epg-mapped-security-groups.all-epgs
                 providers:
-                  - permit-to-all-external-subnets-from-esg-all-epgs
+                  - permit-from-all-k8s-nodes.all-k8s-nodes
+                  - permit-from-all-k8s-applications.all-k8s-applications
+                  - permit-from-epg-mapped-security-groups.all-epgs
 
         - name: 'k8s-applications'
           description: 'ESGs are used to define security groups' 
@@ -716,7 +755,7 @@ apic:
                   shared: true
               contracts:
                 providers:
-                  - permit-to-k8s-applications
+                  - permit-to-k8s-applications.all-k8s-applications
 
         - name: 'k8s-nodes'
           description: 'ESGs are used to define security groups' 
@@ -728,4 +767,4 @@ apic:
                   shared: true
               contracts:
                 providers:
-                  - permit-to-k8s-nodes
+                  - permit-to-k8s-nodes.all-k8s-nodes
