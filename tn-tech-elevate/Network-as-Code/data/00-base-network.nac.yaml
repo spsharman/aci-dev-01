@@ -1,19 +1,23 @@
 # Notes:
 #
-# Description: Build v00 baseline. Single VRF (vrf-01) with bridge domains and BGP L3Out, plus broad any-to-any and ICMP contract policy before VRF split, route leaking, ESG mapping, and service insertion changes introduced in later builds.
 
+# Description: Build v00 baseline. Single VRF (vrf-01) with bridge domains and BGP L3Out, plus broad any-to-any and ICMP contract policy before VRF split, route leaking, ESG mapping, and service insertion changes introduced in later builds.
 # subnet 10.5.0.0/21
 ---
 apic:
+
+# Tenants: Location in GUI: `Tenants`
   tenants:
     - name: tech-elevate
-      description: blueprint - v00
+      description: blueprint - v00 baseline (legacy) network design
       managed: true
       security_domains:
         - tech-elevate
 
-# Policies
+# Policies: Location in GUI: `Tenants` » `XXX` » `Policies`
       policies:
+
+# BGP Address Family Context Policies: Location in GUI: `Tenants` » `XXX` » `Policies` » `BGP` » `Address Family Context`
         bgp_address_family_context_policies:
           - name: cilium-cni-bgp-af-context
             description: BGP weights and paths policies for cilium cni
@@ -25,12 +29,14 @@ apic:
             local_max_ecmp: 4
             enable_host_route_leak: false
 
+# BGP Best Path Policies: Location in GUI: `Tenants` » `XXX` » `Policies` » `BGP` » `Best Path`
         bgp_best_path_policies:
           - name: cilium-cni-bgp-as-path
             description: BGP best path policy for cilium cni
             as_path_multipath_relax: true
             ignore_igp_metric: false
 
+# BGP Peer Prefix Policies: Location in GUI: `Tenants` » `XXX` » `Policies` » `BGP` » `Peer Prefix`
         bgp_peer_prefix_policies:
           - name: cilium-cni-bgp-prefix-policy
             description: BGP prefix policies for cilium cni
@@ -38,6 +44,7 @@ apic:
             threshold: 75
             max_prefixes: 500
 
+# BGP Timer Policies: Location in GUI: `Tenants` » `XXX` » `Policies` » `BGP` » `Timers`
         bgp_timer_policies:
           - name: cilium-cni-bgp-timers
             description: BGP timer policies for cilium cni
@@ -47,6 +54,7 @@ apic:
             graceful_restart_helper: true
             maximum_as_limit: 1
 
+# DHCP Relay Policies: Location in GUI: `Tenants` » `XXX` » `Policies` » `Protocols` » `DHCP Relay`
         dhcp_relay_policies:
           - name: dhcp.uktme.cisco.com
             description: "dhcp.uktme.cisco.com"
@@ -57,6 +65,7 @@ apic:
                 l3out: shared-services.vrf-01-bgp-as-64801
                 external_endpoint_group: core-services-subnets
 
+# Match Rules: Location in GUI: `Tenants` » `XXX` » `Policies` » `Routing` » `Match Rules`
         match_rules:
           - name: pod-subnets-redistribution
             description: match all pod subnets
@@ -65,9 +74,9 @@ apic:
                 aggregate: true
                 to_length: 32
 
+# OSPF Interface Policies: Location in GUI: `Tenants` » `XXX` » `Policies` » `Protocols` » `OSPF Interface`
         ospf_interface_policies:
           - name: OSPF_p2p
-            cost: unspecified
             passive_interface: false
             mtu_ignore: false
             advertise_subnet: true
@@ -79,6 +88,7 @@ apic:
             lsa_retransmit_interval: 5
             lsa_transmit_delay: 1
 
+# Route Control Route Maps: Location in GUI: `Tenants` » `XXX` » `Policies` » `Routing` » `Route Maps`
         route_control_route_maps:
           - name: floating-L3out-redistribution-optimization
             type: global
@@ -89,13 +99,14 @@ apic:
                   - pod-subnets-redistribution
                 set_rule: floating-L3out-bgp-redistribution-optimization
 
+# Set Rules: Location in GUI: `Tenants` » `XXX` » `Policies` » `Routing` » `Set Rules`
         set_rules:
           - name: floating-L3out-bgp-redistribution-optimization
             community_mode: append
             multipath: false
             next_hop_propagation: false
 
-# Filters
+# Filters: Location in GUI: `Tenants` » `XXX` » `Contracts` » `Filters`
       filters:
         - name: 'icmp'
           entries:
@@ -107,17 +118,17 @@ apic:
             - name: 'src-any-dst-any'
               ethertype: unspecified
 
-# Contracts
+# Contracts: Location in GUI: `Tenants` » `XXX` » `Contracts` » `Standard`
       contracts:
         - name: intra-vrf
           description: vzAny is contract Consumer and Provider
           scope: context
           subjects:
             - name: permit-src-any-dst-any
-              filters: 
+              filters:
                 - filter: src-any-dst-any
 
-# VRFs
+# VRFs: Location in GUI: `Tenants` » `XXX` » `Networking` » `VRFs`
       vrfs:
         - name: vrf-01
           description: configured with NAC
@@ -126,14 +137,14 @@ apic:
             timer_policy: cilium-cni-bgp-timers
             ipv4_address_family_context_policy: cilium-cni-bgp-af-context
           contracts:
-            providers: 
+            providers:
               - intra-vrf
-            consumers: 
+            consumers:
               - intra-vrf
 
-# L3out
+# L3out: Location in GUI: `Tenants` » `XXX` » `Networking` » `L3Outs`
       l3outs:
-        - name: vrf-01-bgp-as-64805
+        - name: vrf-01-bgp-AS-64805
           alias: inside-vrf-to-core
           description: L3out peering to core
           vrf: vrf-01
@@ -141,29 +152,29 @@ apic:
           ospf:
             area: backbone
             area_type: regular
-          
+
 # Nodes
           node_profiles:
             - name: border-leafs-pod-1
               nodes:
                 - node_id: 1101
                   pod_id: 1
-                  router_id: 110.1.6.1
+                  router_id: 110.1.8.1
                   router_id_as_loopback: false
                   loopbacks:
-                    - 110.1.6.11
+                    - 110.1.8.11
 
                 - node_id: 1102
                   pod_id: 1
-                  router_id: 110.2.6.1
+                  router_id: 110.2.8.1
                   router_id_as_loopback: false
                   loopbacks:
-                    - 110.2.6.11
+                    - 110.2.8.11
 
               bgp_peers:
                 - ip: 12.0.0.3
                   description: L12-C93180YC-FX-01
-                  remote_as: 64800  
+                  remote_as: 64800
                   local_as: 64805
                   allow_self_as: false
                   as_override: true
@@ -185,7 +196,7 @@ apic:
 
                 - ip: 12.0.0.4
                   description: L12-C93180YC-EX-02
-                  remote_as: 64800  
+                  remote_as: 64800
                   local_as: 64805
                   allow_self_as: false
                   as_override: true
@@ -272,22 +283,22 @@ apic:
               nodes:
                 - node_id: 2101
                   pod_id: 2
-                  router_id: 210.1.6.1
+                  router_id: 210.1.8.1
                   router_id_as_loopback: true
                   loopbacks:
-                    - 210.1.6.11
+                    - 210.1.8.11
 
                 - node_id: 2102
                   pod_id: 2
-                  router_id: 210.2.6.1
+                  router_id: 210.2.8.1
                   router_id_as_loopback: true
                   loopbacks:
-                    - 210.2.6.11
+                    - 210.2.8.11
 
               bgp_peers:
                 - ip: 13.0.0.3
                   description: L13-C93180YC-FX-01
-                  remote_as: 64800  
+                  remote_as: 64800
                   local_as: 64805
                   allow_self_as: false
                   as_override: true
@@ -309,7 +320,7 @@ apic:
 
                 - ip: 13.0.0.4
                   description: L13-C93180YC-FX-02
-                  remote_as: 64800  
+                  remote_as: 64800
                   local_as: 64805
                   allow_self_as: false
                   as_override: true
@@ -391,7 +402,7 @@ apic:
                   ospf:
                     policy: OSPF_p2p
 
-# extEPGs
+# extEPGs: Location in GUI: `Tenants` » `XXX` » `Networking` » `L3Outs` » `XXX` » `External EPGs`
           external_endpoint_groups:
             - name: all-external-subnets
               subnets:
@@ -410,7 +421,7 @@ apic:
                   shared_security: true
                   import_security: true
 
-# L3out
+# L3out: Location in GUI: `Tenants` » `XXX` » `Networking` » `L3Outs`
         - name: vrf-01-bgp-AS-64808
           alias: inside-vrf-to-k8s-nodes
           description: L3out SVI to K8s environment
@@ -420,58 +431,35 @@ apic:
           redistribution_route_maps:
             - source: attached-host
               route_map: floating-L3out-redistribution-optimization
+
 # Nodes
           node_profiles:
             - name: border-leafs
               nodes:
                 - node_id: 1101
                   pod_id: 1
-                  router_id: 110.1.6.1
+                  router_id: 110.1.8.1
                   router_id_as_loopback: false
                   loopbacks:
-                    - 110.1.6.11
+                    - 110.1.8.12
 
                 - node_id: 1102
                   pod_id: 1
-                  router_id: 110.2.6.1
+                  router_id: 110.2.8.1
                   router_id_as_loopback: false
                   loopbacks:
-                    - 110.2.6.11
+                    - 110.2.8.12
 
               bgp:
                 timer_policy: cilium-cni-bgp-timers
                 as_path_policy: cilium-cni-bgp-as-path
 
-              # bgp_peers:
-              #   - ip: 10.237.97.224/28
-              #     description: k8s virtual machine nodes via FI
-              #     remote_as: 64808
-              #     local_as: 64805
-              #     allow_self_as: false
-              #     as_override: true
-              #     disable_peer_as_check: true
-              #     next_hop_self: false
-              #     send_community: false
-              #     send_ext_community: false
-              #     allowed_self_as_count: 3
-              #     bfd: false
-              #     disable_connected_check: false
-              #     ttl: 1
-              #     remove_all_private_as: false
-              #     remove_private_as: false
-              #     replace_private_as_with_local_as: false
-              #     unicast_address_family: true
-              #     multicast_address_family: false
-              #     admin_state: true
-              #     as_propagate: no-prepend
-              #     peer_prefix_policy: cilium-cni-bgp-prefix-policy
-              #     # import_route_control: floating-L3out-optimizations
-
+# Interfaces
               interface_profiles:
-                - name: k8s-nodes     
+                - name: k8s-nodes
                   interfaces:
-                    - node_id: 1101                       
-                      mode: regular                       
+                    - node_id: 1101
+                      mode: regular
                       floating_svi: true
                       scope: vrf
                       vlan: 54
@@ -507,15 +495,15 @@ apic:
                           # import_route_control: imported-routes
 
                     - node_id: 1102
-                      mode: regular                       
+                      mode: regular
                       floating_svi: true
-                      scope: vrf                      
+                      scope: vrf
                       vlan: 54
                       paths:
                         - floating_ip: 10.237.97.227/28
                           physical_domain: tech-elevate.vrf-01
                       ip: 10.237.97.226/28
-                      ip_shared: 10.237.97.228/28      
+                      ip_shared: 10.237.97.228/28
 
                       bgp_peers:
                         - ip: 10.237.97.224/28
@@ -546,7 +534,7 @@ apic:
                     - dhcp_relay_policy: dhcp.uktme.cisco.com
                       scope: tenant
 
-# extEPGs
+# extEPGs: Location in GUI: `Tenants` » `XXX` » `Networking` » `L3Outs` » `XXX` » `External EPGs`
           external_endpoint_groups:
             - name: all-k8s-nodes
               subnets:
@@ -554,13 +542,19 @@ apic:
                   shared_security: true
                   import_security: true
 
-# Bridge Domains
+            - name: all-k8s-applications
+              subnets:
+                - prefix: 10.237.99.72/29
+                  shared_security: true
+                  import_security: true
+
+# Bridge Domains: Location in GUI: `Tenants` » `XXX` » `Networking` » `Bridge Domains`
       bridge_domains:
         - name: 10.5.0.0_24
           unknown_unicast: proxy
           vrf: vrf-01
           l3outs:
-            - vrf-01-bgp-as-64805
+            - vrf-01-bgp-AS-64805
           subnets:
             - ip: 10.5.0.1/24
               public: true # not required when using ESG route leaking under the VRF
@@ -572,7 +566,7 @@ apic:
           unknown_unicast: proxy
           vrf: vrf-01
           l3outs:
-            - vrf-01-bgp-as-64805
+            - vrf-01-bgp-AS-64805
           subnets:
             - ip: 10.5.1.1/24
               public: true # not required when using ESG route leaking under the VRF
@@ -584,7 +578,7 @@ apic:
           unknown_unicast: proxy
           vrf: vrf-01
           l3outs:
-            - vrf-01-bgp-as-64805
+            - vrf-01-bgp-AS-64805
           subnets:
             - ip: 10.5.2.1/24
               public: true # not required when using ESG route leaking under the VRF
@@ -592,11 +586,13 @@ apic:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
               scope: tenant
 
-# Application profiles
+# Application profiles: Location in GUI: `Tenants` » `XXX` » `Application Profiles`
       application_profiles:
         - name: 'network-segments'
           description: EPGs provide the VLAN backing for application workloads
-          endpoint_groups:      
+
+# Application EPGs: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX` » `Application EPGs`
+          endpoint_groups:
             - name: '10.5.0.0_24'
               bridge_domain: '10.5.0.0_24'
               vmware_vmm_domains:
