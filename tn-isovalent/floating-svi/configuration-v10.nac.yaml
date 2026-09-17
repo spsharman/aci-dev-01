@@ -1098,7 +1098,7 @@ apic:
                       bgp_peers:
                         - ip: 10.100.6.17
                           description: Smart Switch Ethernet1/3
-                          remote_as: 65151
+                          remote_as: 65253
                           local_as: 65151
                           allow_self_as: false
                           as_override: false
@@ -1131,7 +1131,7 @@ apic:
                       bgp_peers:
                         - ip: 10.100.6.19
                           description: Smart Switch Ethernet1/4
-                          remote_as: 65151
+                          remote_as: 65253
                           local_as: 65151
                           allow_self_as: false
                           as_override: false
