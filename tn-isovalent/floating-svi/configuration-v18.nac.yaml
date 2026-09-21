@@ -926,26 +926,44 @@ apic:
               destinations:
                 - tenant: isovalent
                   vrf: vrf-01
+                - tenant: isovalent
+                  vrf: vrf-03
 
         - name: vrf-03
           description: configured with NAC
           alias: internal-vrf
+          contracts:
+            # providers: 
+            #   - intra-tenant
+            consumers:
+              # - intra-tenant
+              - permit-to-all-external-subnets
+              - permit-from-core-services
+              - permit-to-core-services
+              - permit-to-lab-desktops
+
           leaked_internal_subnets:
             - prefix: 10.100.7.0/24
               public: false
               destinations:
                 - tenant: isovalent
                   vrf: vrf-01
+                - tenant: isovalent
+                  vrf: vrf-02
             - prefix: 10.100.8.0/24
               public: false
               destinations:
                 - tenant: isovalent
                   vrf: vrf-01
+                - tenant: isovalent
+                  vrf: vrf-02
           leaked_external_prefixes:
             - prefix: 10.100.9.0/24
               destinations:
                 - tenant: isovalent
                   vrf: vrf-01
+                - tenant: isovalent
+                  vrf: vrf-02
 
 # L3out: Location in GUI: `Tenants` » `XXX` » `Networking` » `L3outs`
       l3outs:
