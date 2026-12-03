@@ -20,12 +20,12 @@ module "aci" {
   # source = "github.com/netascode/terraform-aci-nac-aci?ref=main"
 
   # yaml_files = ["data/00-base-network.nac.yaml"]
-  # yaml_files = ["data/01-migrate-to-esgs.nac.yaml"]
+  yaml_files = ["data/01-migrate-to-esgs.nac.yaml"]
   # yaml_files = ["data/02-add-service-nodes.nac.yaml"]
   # yaml_files = ["data/03-add-east-west-smart-switch-to-vzAny-and-esg-all-epgs.nac.yaml"]
   # yaml_files = ["data/04-application-security-groups.nac.yaml"]
   # yaml_files = ["data/05-stateless-adm.nac.yaml"]
-  yaml_files = ["data/06-add-pacman.nac.yaml"]
+  # yaml_files = ["data/06-add-pacman.nac.yaml"]
 
 
   # yaml_files = ["data-simplified-contract-names/02-add-service-nodes.nac.yaml"]

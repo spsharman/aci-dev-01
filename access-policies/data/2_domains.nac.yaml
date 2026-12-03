@@ -128,6 +128,11 @@ apic:
       - name: ssharman.vrf-01
         vlan_pool: ssharman.vrf-01
 
+      - name: TECDCN-2491.vrf-01
+        vlan_pool: TECDCN-2491.vrf-01
+        security_domains:
+          - TECDCN-2491
+
       - name: mgmt-inb.vrf-01
 
       - name: multisite

@@ -1,0 +1,45 @@
+! L12-C93180YC-FX-02 - tech-elevate (ACI AS64805, VLAN 14, 10.5.7.0/28 /31 links, loopback0 12.0.0.4)
+! OSPF area 0 on the /31 links carries the loopbacks; BGP peers loopback to loopback (same model as the other ACI tenants)
+
+interface Ethernet1/7.14
+  description aci-dev-01 1102/1/7.14 tech-elevate
+  mtu 9000
+  encapsulation dot1q 14
+  vrf member core
+  ip address 10.5.7.5/31
+  ip ospf network point-to-point
+  ip router ospf core area 0.0.0.0
+  ip pim sparse-mode
+  no shutdown
+
+interface Ethernet1/8.14
+  description aci-dev-01 1101/1/8.14 tech-elevate
+  mtu 9000
+  encapsulation dot1q 14
+  vrf member core
+  ip address 10.5.7.3/31
+  ip ospf network point-to-point
+  ip router ospf core area 0.0.0.0
+  ip pim sparse-mode
+  no shutdown
+
+router bgp 64800
+  vrf core
+    neighbor 110.1.8.11
+      bfd
+      remote-as 64805
+      description aci-dev-01-pod-01-leaf-1101 tech-elevate
+      update-source loopback0
+      ebgp-multihop 2
+      address-family ipv4 unicast
+        next-hop-self
+        soft-reconfiguration inbound always
+    neighbor 110.2.8.11
+      bfd
+      remote-as 64805
+      description aci-dev-01-pod-01-leaf-1102 tech-elevate
+      update-source loopback0
+      ebgp-multihop 2
+      address-family ipv4 unicast
+        next-hop-self
+        soft-reconfiguration inbound always

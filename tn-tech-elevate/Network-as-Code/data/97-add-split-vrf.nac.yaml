@@ -183,7 +183,7 @@ apic:
                   send_community: false
                   send_ext_community: false
                   allowed_self_as_count: 3
-                  bfd: false
+                  bfd: true
                   disable_connected_check: false
                   ttl: 2
                   remove_all_private_as: false
@@ -205,7 +205,7 @@ apic:
                   send_community: false
                   send_ext_community: false
                   allowed_self_as_count: 3
-                  bfd: false
+                  bfd: true
                   disable_connected_check: false
                   ttl: 2
                   remove_all_private_as: false
@@ -226,7 +226,7 @@ apic:
                       port: 7
                       vlan: 14
                       svi: false
-                      ip: 10.237.97.96/31
+                      ip: 10.5.7.0/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -240,7 +240,7 @@ apic:
                       port: 8
                       vlan: 14
                       svi: false
-                      ip: 10.237.97.98/31
+                      ip: 10.5.7.2/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -254,7 +254,7 @@ apic:
                       port: 7
                       vlan: 14
                       svi: false
-                      ip: 10.237.97.100/31
+                      ip: 10.5.7.4/31
                       mtu: inherit
                       mac: 10:22:BD:F8:19:FF
                   ospf:
@@ -268,7 +268,7 @@ apic:
                       port: 8
                       vlan: 14
                       svi: false
-                      ip: 10.237.97.102/31
+                      ip: 10.5.7.6/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -303,7 +303,7 @@ apic:
                   send_community: false
                   send_ext_community: false
                   allowed_self_as_count: 3
-                  bfd: false
+                  bfd: true
                   disable_connected_check: false
                   ttl: 2
                   remove_all_private_as: false
@@ -325,7 +325,7 @@ apic:
                   send_community: false
                   send_ext_community: false
                   allowed_self_as_count: 3
-                  bfd: false
+                  bfd: true
                   disable_connected_check: false
                   ttl: 2
                   remove_all_private_as: false
@@ -346,7 +346,7 @@ apic:
                       port: 7
                       vlan: 14
                       svi: false
-                      ip: 10.237.97.104/31
+                      ip: 10.5.7.8/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -360,7 +360,7 @@ apic:
                       port: 8
                       vlan: 14
                       svi: false
-                      ip: 10.237.97.106/31
+                      ip: 10.5.7.10/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -374,7 +374,7 @@ apic:
                       port: 7
                       vlan: 14
                       svi: false
-                      ip: 10.237.97.108/31
+                      ip: 10.5.7.12/31
                       mtu: inherit
                       mac: 10:22:BD:F8:19:FF
                   ospf:
@@ -388,7 +388,7 @@ apic:
                       port: 8
                       vlan: 14
                       svi: false
-                      ip: 10.237.97.110/31
+                      ip: 10.5.7.14/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:

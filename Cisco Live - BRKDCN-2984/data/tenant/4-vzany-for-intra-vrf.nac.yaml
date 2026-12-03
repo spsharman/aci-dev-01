@@ -8,6 +8,21 @@ apic:
     - name: BRKDCN-2984
       description: 192.168.10.0-192.168.12.0
 
+# Policies
+      policies:
+        ospf_interface_policies:
+          - name: OSPF_p2p
+            passive_interface: false
+            mtu_ignore: false
+            advertise_subnet: true
+            bfd: false
+            hello_interval: 10
+            dead_interval: 40
+            network_type: p2p
+            priority: 1
+            lsa_retransmit_interval: 5
+            lsa_transmit_delay: 1
+
 # Filters
       filters:
         - name: 'icmp'
@@ -116,18 +131,285 @@ apic:
               destinations:
                 - tenant: BRKDCN-2984
                   vrf: vrf-01
+                  public: true
+                  description: Leaked to vrf-01 and advertised externally
 
             - prefix: 192.168.11.0/24
               public: true
               destinations:
                 - tenant: BRKDCN-2984
                   vrf: vrf-01
+                  public: true
+                  description: Leaked to vrf-01 and advertised externally
 
             - prefix: 192.168.12.0/24
               public: true
               destinations:
                 - tenant: BRKDCN-2984
                   vrf: vrf-01
+                  public: true
+                  description: Leaked to vrf-01 and advertised externally
+
+# L3out BGP
+      l3outs:
+        - name: vrf-01-bgp-to-core
+          description: configured with NAC
+          vrf: vrf-01
+          domain: BRKDCN-2984.vrf-01
+          ospf:
+            area: backbone
+            area_type: regular
+
+# Nodes
+          node_profiles:
+            - name: border-leafs-pod-1
+              nodes:
+                - node_id: 1101
+                  pod_id: 1
+                  router_id: 110.1.4.1
+                  router_id_as_loopback: false
+                  loopbacks:
+                    - 110.1.4.11
+
+                - node_id: 1102
+                  pod_id: 1
+                  router_id: 110.2.4.1
+                  router_id_as_loopback: false
+                  loopbacks:
+                    - 110.2.4.11
+
+              bgp_peers:
+                - ip: 12.0.0.3
+                  description: L12-C93180YC-FX-01
+                  remote_as: 64800
+                  local_as: 64804
+                  allow_self_as: false
+                  as_override: true
+                  disable_peer_as_check: true
+                  next_hop_self: false
+                  send_community: false
+                  send_ext_community: false
+                  allowed_self_as_count: 3
+                  bfd: true
+                  disable_connected_check: false
+                  ttl: 2
+                  remove_all_private_as: false
+                  remove_private_as: false
+                  replace_private_as_with_local_as: false
+                  unicast_address_family: true
+                  multicast_address_family: false
+                  admin_state: true
+                  as_propagate: no-prepend
+
+                - ip: 12.0.0.4
+                  description: L12-C93180YC-FX-02
+                  remote_as: 64800
+                  local_as: 64804
+                  allow_self_as: false
+                  as_override: true
+                  disable_peer_as_check: true
+                  next_hop_self: false
+                  send_community: false
+                  send_ext_community: false
+                  allowed_self_as_count: 3
+                  bfd: true
+                  disable_connected_check: false
+                  ttl: 2
+                  remove_all_private_as: false
+                  remove_private_as: false
+                  replace_private_as_with_local_as: false
+                  unicast_address_family: true
+                  multicast_address_family: false
+                  admin_state: true
+                  as_propagate: no-prepend
+
+# Interfaces
+              interface_profiles:
+                - name: leaf-1101-eth7.13
+                  description: L12-C93180YC-FX-01 eth1/7.13
+                  interfaces:
+                    - node_id: 1101
+                      port: 7
+                      vlan: 13
+                      svi: false
+                      ip: 192.168.19.0/31
+                      mac: "00:11:01:07:13:FF"
+                      mtu: inherit
+                  ospf:
+                    policy: OSPF_p2p
+
+                - name: leaf-1101-eth8.13
+                  description: L12-C93180YC-FX-02 eth1/8.13
+                  interfaces:
+                    - node_id: 1101
+                      port: 8
+                      vlan: 13
+                      svi: false
+                      ip: 192.168.19.2/31
+                      mac: "00:11:01:08:13:FF"
+                      mtu: inherit
+                  ospf:
+                    policy: OSPF_p2p
+
+                - name: leaf-1102-eth7.13
+                  description: L12-C93180YC-FX-02 eth1/7.13
+                  interfaces:
+                    - node_id: 1102
+                      port: 7
+                      vlan: 13
+                      svi: false
+                      ip: 192.168.19.4/31
+                      mac: "00:11:02:07:13:FF"
+                      mtu: inherit
+                  ospf:
+                    policy: OSPF_p2p
+
+                - name: leaf-1102-eth8.13
+                  description: L12-C93180YC-FX-01 eth1/8.13
+                  interfaces:
+                    - node_id: 1102
+                      port: 8
+                      vlan: 13
+                      svi: false
+                      ip: 192.168.19.6/31
+                      mac: "00:11:02:08:13:FF"
+                      mtu: inherit
+                  ospf:
+                    policy: OSPF_p2p
+
+            - name: border-leafs-pod-2
+              nodes:
+                - node_id: 2101
+                  pod_id: 2
+                  router_id: 210.1.4.1
+                  router_id_as_loopback: false
+                  loopbacks:
+                    - 210.1.4.11
+
+                - node_id: 2102
+                  pod_id: 2
+                  router_id: 210.2.4.1
+                  router_id_as_loopback: false
+                  loopbacks:
+                    - 210.2.4.11
+
+              bgp_peers:
+                - ip: 13.0.0.3
+                  description: L13-C93180YC-FX-01
+                  remote_as: 64800
+                  local_as: 64804
+                  allow_self_as: false
+                  as_override: true
+                  disable_peer_as_check: true
+                  next_hop_self: false
+                  send_community: false
+                  send_ext_community: false
+                  allowed_self_as_count: 3
+                  bfd: true
+                  disable_connected_check: false
+                  ttl: 2
+                  remove_all_private_as: false
+                  remove_private_as: false
+                  replace_private_as_with_local_as: false
+                  unicast_address_family: true
+                  multicast_address_family: false
+                  admin_state: true
+                  as_propagate: no-prepend
+
+                - ip: 13.0.0.4
+                  description: L13-C93180YC-FX-02
+                  remote_as: 64800
+                  local_as: 64804
+                  allow_self_as: false
+                  as_override: true
+                  disable_peer_as_check: true
+                  next_hop_self: false
+                  send_community: false
+                  send_ext_community: false
+                  allowed_self_as_count: 3
+                  bfd: true
+                  disable_connected_check: false
+                  ttl: 2
+                  remove_all_private_as: false
+                  remove_private_as: false
+                  replace_private_as_with_local_as: false
+                  unicast_address_family: true
+                  multicast_address_family: false
+                  admin_state: true
+                  as_propagate: no-prepend
+
+              interface_profiles:
+                - name: leaf-2101-eth7.13
+                  description: L13-C93180YC-FX-01 eth1/7.13
+                  interfaces:
+                    - node_id: 2101
+                      pod_id: 2
+                      port: 7
+                      vlan: 13
+                      svi: false
+                      ip: 192.168.19.8/31
+                      mac: "00:21:01:07:13:FF"
+                      mtu: inherit
+                  ospf:
+                    policy: OSPF_p2p
+
+                - name: leaf-2101-eth8.13
+                  description: L13-C93180YC-FX-02 eth1/8.13
+                  interfaces:
+                    - node_id: 2101
+                      pod_id: 2
+                      port: 8
+                      vlan: 13
+                      svi: false
+                      ip: 192.168.19.10/31
+                      mac: "00:21:01:08:13:FF"
+                      mtu: inherit
+                  ospf:
+                    policy: OSPF_p2p
+
+                - name: leaf-2102-eth7.13
+                  description: L13-C93180YC-FX-02 eth1/7.13
+                  interfaces:
+                    - node_id: 2102
+                      pod_id: 2
+                      port: 7
+                      vlan: 13
+                      svi: false
+                      ip: 192.168.19.12/31
+                      mac: "00:21:02:07:13:FF"
+                      mtu: inherit
+                  ospf:
+                    policy: OSPF_p2p
+
+                - name: leaf-2102-eth8.13
+                  description: L13-C93180YC-FX-01 eth1/8.13
+                  interfaces:
+                    - node_id: 2102
+                      pod_id: 2
+                      port: 8
+                      vlan: 13
+                      svi: false
+                      ip: 192.168.19.14/31
+                      mac: "00:21:02:08:13:FF"
+                      mtu: inherit
+                  ospf:
+                    policy: OSPF_p2p
+
+# extEPGs
+          external_endpoint_groups:
+            - name: all-ext-subnets
+              subnets:
+                - prefix: 0.0.0.0/0
+                  shared_route_control: true
+                  import_security: false
+
+                - prefix: 0.0.0.0/1
+                  import_security: true
+                  shared_security: true
+
+                - prefix: 128.0.0.0/1
+                  import_security: true
+                  shared_security: true
 
 # Bridge Domains
       bridge_domains:

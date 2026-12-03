@@ -26,6 +26,18 @@ apic:
             frequency: 1
             multiplier: 3
             sla_type: icmp
+        ospf_interface_policies:
+          - name: OSPF_p2p
+            passive_interface: false
+            mtu_ignore: false
+            advertise_subnet: true
+            bfd: false
+            hello_interval: 10
+            dead_interval: 40
+            network_type: p2p
+            priority: 1
+            lsa_retransmit_interval: 5
+            lsa_transmit_delay: 1
 
 # Services
       services:
@@ -170,8 +182,8 @@ apic:
                 - filter: 'ipv4-src-any-dst-any'
                 - filter: icmp
 
-        - name: permit-from-epg-192.168.10.0_24-to-lab-desktops-extEPG
-          description: 192.168.10.0_24 (C) lab-desktops extEPG (P)
+        - name: permit-from-epg-192.168.20.0_24-to-lab-desktops-extEPG
+          description: 192.168.20.0_24 (C) lab-desktops extEPG (P)
           scope: context
           subjects:
             - name: permit-src-any-dst-any
@@ -194,7 +206,7 @@ apic:
         #   description: configured with NAC
         #   alias: production-inside
         #   leaked_internal_prefixes:
-        #     - prefix: 192.168.10.0/24
+        #     - prefix: 192.168.20.0/24
         #       public: false
         #       destinations:
         #         - tenant: BRKDCN-2959
@@ -206,6 +218,9 @@ apic:
           description: configured with NAC
           vrf: vrf-01
           domain: BRKDCN-2959.vrf-01
+          ospf:
+            area: backbone
+            area_type: regular
 
 # Nodes pod 1
           node_profiles:
@@ -213,27 +228,76 @@ apic:
               nodes:
                 - node_id: 1101
                   pod_id: 1
-                  router_id: 101.1.0.6
-                  router_id_as_loopback: true
+                  router_id: 110.1.2.1
+                  router_id_as_loopback: false
+                  loopbacks:
+                    - 110.1.2.11
                   static_routes:
                     - prefix: 172.16.1.0/24
                       preference: 1
                       bfd: false
                       # next_hops:
-                        # - ip: 10.237.97.41
-                        # - ip: 10.237.97.43
+                        # - ip: 192.168.29.1
+                        # - ip: 192.168.29.3
 
                 - node_id: 1102
                   pod_id: 1
-                  router_id: 102.1.0.6
-                  router_id_as_loopback: true
+                  router_id: 110.2.2.1
+                  router_id_as_loopback: false
+                  loopbacks:
+                    - 110.2.2.11
                   static_routes:
                     - prefix: 172.16.1.0/24
                       preference: 1
                       bfd: false
                       # next_hops:
-                        # - ip: 10.237.97.43
-                        # - ip: 10.237.97.45
+                        # - ip: 192.168.29.3
+                        # - ip: 192.168.29.5
+
+              bgp_peers:
+                - ip: 12.0.0.3
+                  description: L12-C93180YC-FX-01
+                  remote_as: 64800
+                  local_as: 64803
+                  allow_self_as: false
+                  as_override: true
+                  disable_peer_as_check: true
+                  next_hop_self: false
+                  send_community: false
+                  send_ext_community: false
+                  allowed_self_as_count: 3
+                  bfd: true
+                  disable_connected_check: false
+                  ttl: 2
+                  remove_all_private_as: false
+                  remove_private_as: false
+                  replace_private_as_with_local_as: false
+                  unicast_address_family: true
+                  multicast_address_family: false
+                  admin_state: true
+                  as_propagate: no-prepend
+
+                - ip: 12.0.0.4
+                  description: L12-C93180YC-FX-02
+                  remote_as: 64800
+                  local_as: 64803
+                  allow_self_as: false
+                  as_override: true
+                  disable_peer_as_check: true
+                  next_hop_self: false
+                  send_community: false
+                  send_ext_community: false
+                  allowed_self_as_count: 3
+                  bfd: true
+                  disable_connected_check: false
+                  ttl: 2
+                  remove_all_private_as: false
+                  remove_private_as: false
+                  replace_private_as_with_local_as: false
+                  unicast_address_family: true
+                  multicast_address_family: false
+                  admin_state: true
+                  as_propagate: no-prepend
 
 # Interfaces pod 1
               interface_profiles:
@@ -244,31 +308,11 @@ apic:
                       port: 7
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.40/31
+                      ip: 192.168.29.0/31
                       mac: "00:11:01:07:12:FF"
                       mtu: inherit
-                      bgp_peers:
-                        - ip: 10.237.97.41/32
-                          description: core-01 eth1/7.12
-                          remote_as: 64800  
-                          local_as: 64803
-                          allow_self_as: false
-                          as_override: true
-                          disable_peer_as_check: true
-                          next_hop_self: false
-                          send_community: false
-                          send_ext_community: false
-                          allowed_self_as_count: 3
-                          bfd: false
-                          disable_connected_check: false
-                          ttl: 2
-                          remove_all_private_as: false
-                          remove_private_as: false
-                          replace_private_as_with_local_as: false
-                          unicast_address_family: true
-                          multicast_address_family: false
-                          admin_state: true
-                          as_propagate: no-prepend
+                  ospf:
+                    policy: OSPF_p2p
 
                 - name: leaf-1101-eth8.12
                   description: core-02 eth1/8.12
@@ -277,31 +321,11 @@ apic:
                       port: 8
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.42/31
+                      ip: 192.168.29.2/31
                       mac: "00:11:01:08:12:FF"
                       mtu: inherit
-                      bgp_peers:
-                        - ip: 10.237.97.43/32
-                          description: core-02 eth1/8.12
-                          remote_as: 64800  
-                          local_as: 64803
-                          allow_self_as: false
-                          as_override: true
-                          disable_peer_as_check: true
-                          next_hop_self: false
-                          send_community: false
-                          send_ext_community: false
-                          allowed_self_as_count: 3
-                          bfd: false
-                          disable_connected_check: false
-                          ttl: 2
-                          remove_all_private_as: false
-                          remove_private_as: false
-                          replace_private_as_with_local_as: false
-                          unicast_address_family: true
-                          multicast_address_family: false
-                          admin_state: true
-                          as_propagate: no-prepend
+                  ospf:
+                    policy: OSPF_p2p
 
                 - name: leaf-1102-eth7.12
                   description: core-02 eth1/7.12
@@ -310,31 +334,11 @@ apic:
                       port: 7
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.44/31
+                      ip: 192.168.29.4/31
                       mac: "00:11:02:07:12:FF"
                       mtu: inherit
-                      bgp_peers:
-                        - ip: 10.237.97.45/32
-                          description: core-02 eth1/7.12
-                          remote_as: 64800  
-                          local_as: 64803
-                          allow_self_as: false
-                          as_override: true
-                          disable_peer_as_check: true
-                          next_hop_self: false
-                          send_community: false
-                          send_ext_community: false
-                          allowed_self_as_count: 3
-                          bfd: false
-                          disable_connected_check: false
-                          ttl: 2
-                          remove_all_private_as: false
-                          remove_private_as: false
-                          replace_private_as_with_local_as: false
-                          unicast_address_family: true
-                          multicast_address_family: false
-                          admin_state: true
-                          as_propagate: no-prepend
+                  ospf:
+                    policy: OSPF_p2p
 
                 - name: leaf-1102-eth8.12
                   description: core-01 eth1/8.12
@@ -343,58 +347,87 @@ apic:
                       port: 8
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.46/31
+                      ip: 192.168.29.6/31
                       mac: "00:11:01:08:12:FF"
                       mtu: inherit
-                      bgp_peers:
-                        - ip: 10.237.97.47/32
-                          description: core-01 eth1/8.12
-                          remote_as: 64800  
-                          local_as: 64803
-                          allow_self_as: false
-                          as_override: true
-                          disable_peer_as_check: true
-                          next_hop_self: false
-                          send_community: false
-                          send_ext_community: false
-                          allowed_self_as_count: 3
-                          bfd: false
-                          disable_connected_check: false
-                          ttl: 2
-                          remove_all_private_as: false
-                          remove_private_as: false
-                          replace_private_as_with_local_as: false
-                          unicast_address_family: true
-                          multicast_address_family: false
-                          admin_state: true
-                          as_propagate: no-prepend
+                  ospf:
+                    policy: OSPF_p2p
 
 # Nodes pod 2
             - name: border-leafs-pod-2
               nodes:
                 - node_id: 2101
                   pod_id: 2
-                  router_id: 101.2.0.6
-                  router_id_as_loopback: true
+                  router_id: 210.1.2.1
+                  router_id_as_loopback: false
+                  loopbacks:
+                    - 210.1.2.11
                   static_routes:
                     - prefix: 172.16.1.0/24
                       preference: 1
                       bfd: false
                       # next_hops:
-                        # - ip: 10.237.97.47
-                        # - ip: 10.237.97.49
+                        # - ip: 192.168.29.7
+                        # - ip: 192.168.29.9
 
                 - node_id: 2102
                   pod_id: 2
-                  router_id: 102.2.0.6
-                  router_id_as_loopback: true
+                  router_id: 210.2.2.1
+                  router_id_as_loopback: false
+                  loopbacks:
+                    - 210.2.2.11
                   static_routes:
                     - prefix: 172.16.1.0/24
                       preference: 1
                       bfd: false
                       # next_hops:
-                        # - ip: 10.237.97.51
-                        # - ip: 10.237.97.53
+                        # - ip: 192.168.29.11
+                        # - ip: 192.168.29.13
+
+              bgp_peers:
+                - ip: 13.0.0.3
+                  description: L13-C93180YC-FX-01
+                  remote_as: 64800
+                  local_as: 64803
+                  allow_self_as: false
+                  as_override: true
+                  disable_peer_as_check: true
+                  next_hop_self: false
+                  send_community: false
+                  send_ext_community: false
+                  allowed_self_as_count: 3
+                  bfd: true
+                  disable_connected_check: false
+                  ttl: 2
+                  remove_all_private_as: false
+                  remove_private_as: false
+                  replace_private_as_with_local_as: false
+                  unicast_address_family: true
+                  multicast_address_family: false
+                  admin_state: true
+                  as_propagate: no-prepend
+
+                - ip: 13.0.0.4
+                  description: L13-C93180YC-FX-02
+                  remote_as: 64800
+                  local_as: 64803
+                  allow_self_as: false
+                  as_override: true
+                  disable_peer_as_check: true
+                  next_hop_self: false
+                  send_community: false
+                  send_ext_community: false
+                  allowed_self_as_count: 3
+                  bfd: true
+                  disable_connected_check: false
+                  ttl: 2
+                  remove_all_private_as: false
+                  remove_private_as: false
+                  replace_private_as_with_local_as: false
+                  unicast_address_family: true
+                  multicast_address_family: false
+                  admin_state: true
+                  as_propagate: no-prepend
 
 # Interfaces pod 2
               interface_profiles:
@@ -406,30 +439,10 @@ apic:
                       port: 7
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.48/31
+                      ip: 192.168.29.8/31
                       mtu: inherit
-                      bgp_peers:
-                        - ip: 10.237.97.49/32
-                          description: core-03 eth1/7.12
-                          remote_as: 64800  
-                          local_as: 64803
-                          allow_self_as: false
-                          as_override: true
-                          disable_peer_as_check: true
-                          next_hop_self: false
-                          send_community: false
-                          send_ext_community: false
-                          allowed_self_as_count: 3
-                          bfd: false
-                          disable_connected_check: false
-                          ttl: 2
-                          remove_all_private_as: false
-                          remove_private_as: false
-                          replace_private_as_with_local_as: false
-                          unicast_address_family: true
-                          multicast_address_family: false
-                          admin_state: true
-                          as_propagate: no-prepend
+                  ospf:
+                    policy: OSPF_p2p
                           # peer_prefix_policy: cilium-cni
 
                 - name: leaf-2101-eth8.12
@@ -440,30 +453,10 @@ apic:
                       port: 8
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.50/31
+                      ip: 192.168.29.10/31
                       mtu: inherit
-                      bgp_peers:
-                        - ip: 10.237.97.51/32
-                          description: core-04 eth1/8.12
-                          remote_as: 64800  
-                          local_as: 64803
-                          allow_self_as: false
-                          as_override: true
-                          disable_peer_as_check: true
-                          next_hop_self: false
-                          send_community: false
-                          send_ext_community: false
-                          allowed_self_as_count: 3
-                          bfd: false
-                          disable_connected_check: false
-                          ttl: 2
-                          remove_all_private_as: false
-                          remove_private_as: false
-                          replace_private_as_with_local_as: false
-                          unicast_address_family: true
-                          multicast_address_family: false
-                          admin_state: true
-                          as_propagate: no-prepend
+                  ospf:
+                    policy: OSPF_p2p
                           # peer_prefix_policy: cilium-cni
 
                 - name: leaf-2102-eth7.12
@@ -474,30 +467,10 @@ apic:
                       port: 7
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.52/31
+                      ip: 192.168.29.12/31
                       mtu: inherit
-                      bgp_peers:
-                        - ip: 10.237.97.53/32
-                          description: core-04 eth1/7.12
-                          remote_as: 64800  
-                          local_as: 64803
-                          allow_self_as: false
-                          as_override: true
-                          disable_peer_as_check: true
-                          next_hop_self: false
-                          send_community: false
-                          send_ext_community: false
-                          allowed_self_as_count: 3
-                          bfd: false
-                          disable_connected_check: false
-                          ttl: 2
-                          remove_all_private_as: false
-                          remove_private_as: false
-                          replace_private_as_with_local_as: false
-                          unicast_address_family: true
-                          multicast_address_family: false
-                          admin_state: true
-                          as_propagate: no-prepend
+                  ospf:
+                    policy: OSPF_p2p
                           # peer_prefix_policy: cilium-cni
 
                 - name: leaf-2102-eth8.12
@@ -508,30 +481,10 @@ apic:
                       port: 8
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.54/31
+                      ip: 192.168.29.14/31
                       mtu: inherit
-                      bgp_peers:
-                        - ip: 10.237.97.55/32
-                          description: core-03 eth1/8.12
-                          remote_as: 64800  
-                          local_as: 64803
-                          allow_self_as: false
-                          as_override: true
-                          disable_peer_as_check: true
-                          next_hop_self: false
-                          send_community: false
-                          send_ext_community: false
-                          allowed_self_as_count: 3
-                          bfd: false
-                          disable_connected_check: false
-                          ttl: 2
-                          remove_all_private_as: false
-                          remove_private_as: false
-                          replace_private_as_with_local_as: false
-                          unicast_address_family: true
-                          multicast_address_family: false
-                          admin_state: true
-                          as_propagate: no-prepend
+                  ospf:
+                    policy: OSPF_p2p
 
 # extEPGs
           external_endpoint_groups:
@@ -566,7 +519,7 @@ apic:
                   import_security: true
               contracts:
                 providers:
-                  - permit-from-epg-192.168.10.0_24-to-lab-desktops-extEPG
+                  - permit-from-epg-192.168.20.0_24-to-lab-desktops-extEPG
                 consumers:
                   - permit-from-lab-desktops-extEPG-to-nat-subnet-extEPG
 
@@ -593,34 +546,34 @@ apic:
               shared: false
               nd_ra_prefix: false
 
-        - name: 192.168.10.0_24
+        - name: 192.168.20.0_24
           alias: production-subnet
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.10.1/24
+            - ip: 192.168.20.1/24
               public: false # not required when using ESG route leaking under the VRF
               shared: false # not required when using ESG route leaking under the VRF
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.11.0_24
+        - name: 192.168.21.0_24
           alias: production-subnet
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.11.1/24
+            - ip: 192.168.21.1/24
               public: false # not required when using ESG route leaking under the VRF
               shared: false # not required when using ESG route leaking under the VRF
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.12.0_24
+        - name: 192.168.22.0_24
           alias: production-subnet
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.12.1/24
+            - ip: 192.168.22.1/24
               public: false # not required when using ESG route leaking under the VRF
               shared: false # not required when using ESG route leaking under the VRF
           dhcp_labels:
@@ -631,9 +584,9 @@ apic:
         - name: 'network-segments'
           description: EPGs provide the VLAN backing for application workloads
           endpoint_groups:      
-            - name: '192.168.10.0_24'
+            - name: '192.168.20.0_24'
               # alias:
-              bridge_domain: '192.168.10.0_24'
+              bridge_domain: '192.168.20.0_24'
               vmware_vmm_domains:
                 - name: hx-dev-01-vds-01
                   deployment_immediacy: immediate
@@ -643,11 +596,11 @@ apic:
                   u_segmentation: true
               contracts:
                 consumers:
-                  - permit-from-epg-192.168.10.0_24-to-lab-desktops-extEPG
+                  - permit-from-epg-192.168.20.0_24-to-lab-desktops-extEPG
 
-            - name: '192.168.11.0_24'
+            - name: '192.168.21.0_24'
               # alias:
-              bridge_domain: '192.168.11.0_24'
+              bridge_domain: '192.168.21.0_24'
               vmware_vmm_domains:
                 - name: hx-dev-01-vds-01
                   deployment_immediacy: immediate
@@ -656,9 +609,9 @@ apic:
                   secondary_vlan: 1242  
                   u_segmentation: true
 
-            - name: '192.168.12.0_24'
+            - name: '192.168.22.0_24'
               # alias:
-              bridge_domain: '192.168.12.0_24'
+              bridge_domain: '192.168.22.0_24'
               vmware_vmm_domains:
                 - name: hx-dev-01-vds-01
                   deployment_immediacy: immediate
@@ -681,7 +634,7 @@ apic:
         #         consumers:
         #           - permit-from-application-01-all-services-to-lab-desktops-extEPG
         #       ip_subnet_selectors:
-        #         - value: 192.168.10.10/32
-        #         - value: 192.168.11.10/32
-        #         - value: 192.168.12.10/32
-        #         - value: 192.168.12.11/32
+        #         - value: 192.168.20.10/32
+        #         - value: 192.168.21.10/32
+        #         - value: 192.168.22.10/32
+        #         - value: 192.168.22.11/32

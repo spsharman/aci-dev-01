@@ -9,17 +9,17 @@ apic:
       managed: false
 
       imported_contracts:
-        - name: permit-to-BRKDCN-2959-192.168.10.0_24
+        - name: permit-to-BRKDCN-2959-192.168.20.0_24
           tenant: BRKDCN-2959
-          contract: permit-to-192.168.10.0_24
+          contract: permit-to-192.168.20.0_24
 
-        - name: permit-to-BRKDCN-2959-192.168.11.0_24
+        - name: permit-to-BRKDCN-2959-192.168.21.0_24
           tenant: BRKDCN-2959
-          contract: permit-to-192.168.11.0_24
+          contract: permit-to-192.168.21.0_24
 
-        - name: permit-to-BRKDCN-2959-192.168.12.0_24
+        - name: permit-to-BRKDCN-2959-192.168.22.0_24
           tenant: BRKDCN-2959
-          contract: permit-to-192.168.12.0_24
+          contract: permit-to-192.168.22.0_24
 
 # Tenant
     - name: BRKDCN-2959
@@ -59,7 +59,7 @@ apic:
               filters: 
                 - filter: src-any-dst-any
 
-        - name: permit-to-192.168.10.0_24
+        - name: permit-to-192.168.20.0_24
           description: EPG is contract provider
           scope: global
           subjects:
@@ -67,7 +67,7 @@ apic:
               filters:
                 - filter: src-any-dst-any
 
-        - name: permit-to-192.168.11.0_24
+        - name: permit-to-192.168.21.0_24
           description: EPG is contract provider
           scope: global
           subjects:
@@ -75,7 +75,7 @@ apic:
               filters:
                 - filter: src-any-dst-any
 
-        - name: permit-to-192.168.12.0_24
+        - name: permit-to-192.168.22.0_24
           description: EPG is contract provider
           scope: global
           subjects:
@@ -108,34 +108,34 @@ apic:
 
 # Bridge Domains
       bridge_domains:
-        - name: 192.168.10.0_24
+        - name: 192.168.20.0_24
           alias: production-subnet
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.10.1/24
+            - ip: 192.168.20.1/24
               public: true # not required when using ESG route leaking under the VRF
               shared: true # not required when using ESG route leaking under the VRF
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.11.0_24
+        - name: 192.168.21.0_24
           alias: production-subnet
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.11.1/24
+            - ip: 192.168.21.1/24
               public: true # not required when using ESG route leaking under the VRF
               shared: true # not required when using ESG route leaking under the VRF
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.12.0_24
+        - name: 192.168.22.0_24
           alias: production-subnet
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.12.1/24
+            - ip: 192.168.22.1/24
               public: true # not required when using ESG route leaking under the VRF
               shared: true # not required when using ESG route leaking under the VRF
           dhcp_labels:
@@ -146,11 +146,11 @@ apic:
         - name: 'network-segments'
           description: EPGs provide the VLAN backing for application workloads
           endpoint_groups:      
-            - name: '192.168.10.0_24'
+            - name: '192.168.20.0_24'
               # alias:
-              bridge_domain: '192.168.10.0_24'
+              bridge_domain: '192.168.20.0_24'
               subnets:
-                - ip: 192.168.10.1/24
+                - ip: 192.168.20.1/24
                   public: true
                   shared: true
                   no_default_gateway: true
@@ -160,13 +160,13 @@ apic:
                   resolution_immediacy: immediate
               contracts:
                 providers:
-                  - permit-to-192.168.10.0_24
+                  - permit-to-192.168.20.0_24
 
-            - name: '192.168.11.0_24'
+            - name: '192.168.21.0_24'
               # alias:
-              bridge_domain: '192.168.11.0_24'
+              bridge_domain: '192.168.21.0_24'
               subnets:
-                - ip: 192.168.11.1/24
+                - ip: 192.168.21.1/24
                   public: true
                   shared: true
                   no_default_gateway: true
@@ -176,13 +176,13 @@ apic:
                   resolution_immediacy: immediate
               contracts:
                 providers:
-                  - permit-to-192.168.11.0_24
+                  - permit-to-192.168.21.0_24
 
-            - name: '192.168.12.0_24'
+            - name: '192.168.22.0_24'
               # alias:
-              bridge_domain: '192.168.12.0_24'
+              bridge_domain: '192.168.22.0_24'
               subnets:
-                - ip: 192.168.12.1/24
+                - ip: 192.168.22.1/24
                   public: true
                   shared: true
                   no_default_gateway: true
@@ -192,4 +192,4 @@ apic:
                   resolution_immediacy: immediate
               contracts:
                 providers:
-                  - permit-to-192.168.12.0_24
+                  - permit-to-192.168.22.0_24
