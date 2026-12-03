@@ -1,6 +1,11 @@
 #
 # This tenant is used for rwhitear 
 #
+# Addressing: 10.5.96.0/21 (was the routable 192.168.10-15.0/24 range, which now belongs to the Cisco Live tenants).
+# The six workload /24s are 10.5.96.0/24 - 10.5.101.0/24 (the last two /24s of the /21 are unused).
+# There is no L3Out and no BGP peering in this tenant: the /24s are leaked to shared-services:vrf-01
+# (leaked_internal_prefixes, public: true) and advertised to the core by the shared-services L3Out
+# (shared-services.vrf-01-bgp-as-64801, external EPG all-external-subnets). Same model as tn-jorgquin.
 #
               # vmware_vmm_domains:
                 # - name: 'hx-dev-01-vds-01'
@@ -12,7 +17,7 @@
 apic:
   tenants:
     - name: rwhitear
-      description: Routable IP range 192.168.10-15.x
+      description: 10.5.96.0/21
 
       policies:
         dhcp_relay_policies:
@@ -22,7 +27,7 @@ apic:
               - ip: 10.237.97.133
                 type: external_epg
                 tenant: shared-services
-                l3out: shared-services.vrf-01-ospf-area-0.0.0.1
+                l3out: shared-services.vrf-01-bgp-as-64801
                 external_endpoint_group: core-services-subnets
 
       filters:
@@ -70,6 +75,10 @@ apic:
                 - filter: permit-src-any-dst-any
 
       imported_contracts:
+        - name: 'permit-to-all-external-subnets'
+          tenant: shared-services
+          contract: permit-to-all-external-subnets
+
         - name: 'permit-from-lab-desktops'
           tenant: shared-services
           contract: permit-from-lab-desktops
@@ -91,6 +100,44 @@ apic:
               - intra-tenant
             consumers:
               - intra-tenant
+            # external reachability through the shared-services L3Out
+            imported_consumers:
+              - permit-to-all-external-subnets
+              - permit-from-lab-desktops
+              - permit-from-core-services
+              - permit-to-core-services
+          # leaked to shared-services:vrf-01 and advertised by its L3Out (no L3Out in this tenant)
+          leaked_internal_prefixes:
+            - prefix: 10.5.96.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+            - prefix: 10.5.97.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+            - prefix: 10.5.98.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+            - prefix: 10.5.99.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+            - prefix: 10.5.100.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+            - prefix: 10.5.101.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
 
       bridge_domains:
         - name: 6.6.6.0_24
@@ -105,81 +152,57 @@ apic:
               shared: false
               nd_ra_prefix: false
 
-        - name: 192.168.10.0_24
+        - name: 10.5.96.0_24
           alias: internal-vrf-01
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.10.1/24
-              public: true
-              # private: false
-              shared: true
-              nd_ra_prefix: false
+            - ip: 10.5.96.1/24
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.11.0_24
+        - name: 10.5.97.0_24
           alias: internal-vrf-01
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.11.1/24
-              public: true
-              # private: false
-              shared: true
-              nd_ra_prefix: false
+            - ip: 10.5.97.1/24
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.12.0_24
+        - name: 10.5.98.0_24
           alias: internal-vrf-01
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.12.1/24
-              public: true
-              # private: false
-              shared: true
-              nd_ra_prefix: false
+            - ip: 10.5.98.1/24
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.13.0_24
+        - name: 10.5.99.0_24
           alias: internal-vrf-01
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.13.1/24
-              public: true
-              # private: false
-              shared: true
-              nd_ra_prefix: false
+            - ip: 10.5.99.1/24
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.14.0_24
+        - name: 10.5.100.0_24
           alias: internal-vrf-01
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.14.1/24
-              public: true
-              # private: false
-              shared: true
-              nd_ra_prefix: false
+            - ip: 10.5.100.1/24
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.15.0_24
+        - name: 10.5.101.0_24
           alias: internal-vrf-01
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.15.1/24
-              public: true
-              # private: false
-              shared: true
-              nd_ra_prefix: false
+            - ip: 10.5.101.1/24
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
@@ -188,55 +211,55 @@ apic:
           description: EPGs provide the VLAN backing for application workloads
           endpoint_groups:      
             - name: '10.237.100.x_24'
-              bridge_domain: 192.168.10.0_24
+              bridge_domain: 10.5.96.0_24
               vmware_vmm_domains:
                 - name: 'hx-dev-01-vds-01'
                   u_segmentation: false
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
 
-            - name: '192.168.10.x_24'
-              bridge_domain: 192.168.10.0_24
+            - name: '10.5.96.x_24'
+              bridge_domain: 10.5.96.0_24
               vmware_vmm_domains:
                 - name: 'hx-dev-01-vds-01'
                   u_segmentation: false
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
 
-            - name: '192.168.11.x_24'
-              bridge_domain: 192.168.11.0_24
+            - name: '10.5.97.x_24'
+              bridge_domain: 10.5.97.0_24
               vmware_vmm_domains:
                 - name: 'hx-dev-01-vds-01'
                   u_segmentation: false
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
             
-            - name: '192.168.12.x_24'
-              bridge_domain: 192.168.12.0_24
+            - name: '10.5.98.x_24'
+              bridge_domain: 10.5.98.0_24
               vmware_vmm_domains:
                 - name: 'hx-dev-01-vds-01'
                   u_segmentation: false
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
 
-            - name: '192.168.13.x_24'
-              bridge_domain: 192.168.13.0_24
+            - name: '10.5.99.x_24'
+              bridge_domain: 10.5.99.0_24
               vmware_vmm_domains:
                 - name: 'hx-dev-01-vds-01'
                   u_segmentation: false
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
 
-            - name: '192.168.14.x_24'
-              bridge_domain: 192.168.14.0_24
+            - name: '10.5.100.x_24'
+              bridge_domain: 10.5.100.0_24
               vmware_vmm_domains:
                 - name: 'hx-dev-01-vds-01'
                   u_segmentation: false
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
 
-            - name: '192.168.15.0_24'
-              bridge_domain: 192.168.15.0_24
+            - name: '10.5.101.x_24'
+              bridge_domain: 10.5.101.0_24
               vmware_vmm_domains:
                 - name: 'hx-dev-01-vds-01'
                   u_segmentation: false

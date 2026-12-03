@@ -1,0 +1,45 @@
+! L13-C93180YC-FX-02 - TECDCN-2491 (ACI AS64812, VLAN 17, 192.168.39.0 - 192.168.39.15 /31 links, loopback0 13.0.0.4)
+! OSPF area 0 on the /31 links carries the loopbacks; BGP peers loopback to loopback (same model as the other ACI tenants), BFD on both ends
+
+interface Ethernet1/7.17
+  description aci-dev-01 2102/1/7.17 TECDCN-2491
+  mtu 9000
+  encapsulation dot1q 17
+  vrf member core
+  ip address 192.168.39.13/31
+  ip ospf network point-to-point
+  ip router ospf core area 0.0.0.0
+  ip pim sparse-mode
+  no shutdown
+
+interface Ethernet1/8.17
+  description aci-dev-01 2101/1/8.17 TECDCN-2491
+  mtu 9000
+  encapsulation dot1q 17
+  vrf member core
+  ip address 192.168.39.11/31
+  ip ospf network point-to-point
+  ip router ospf core area 0.0.0.0
+  ip pim sparse-mode
+  no shutdown
+
+router bgp 64800
+  vrf core
+    neighbor 210.1.11.11
+      bfd
+      remote-as 64812
+      description aci-dev-01-leaf-2101 TECDCN-2491
+      update-source loopback0
+      ebgp-multihop 2
+      address-family ipv4 unicast
+        next-hop-self
+        soft-reconfiguration inbound always
+    neighbor 210.2.11.11
+      bfd
+      remote-as 64812
+      description aci-dev-01-leaf-2102 TECDCN-2491
+      update-source loopback0
+      ebgp-multihop 2
+      address-family ipv4 unicast
+        next-hop-self
+        soft-reconfiguration inbound always

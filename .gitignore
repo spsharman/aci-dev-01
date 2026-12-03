@@ -1,38 +1,109 @@
-# Exclude Terraform state files
-*.tfstate
-*.tfstate.*
-**/*.tfstate.*
+# ============================================================================
+# Terraform
+# ============================================================================
 
-# Exclude Terraform variable files
-*.tfvars
-*.tfvars.json
-**/*.tfvars.json
-
-# Exclude Terraform plan files
-plan.out
-**/plan.out
-
-# Exclude Terraform lock file
-.terraform.lock.hcl
-**/.terraform.lock.hcl
-
-# Exclude macOS system files
-.DS_Store
-**/.DS_Store
-
-# Exclude .terraform directories
+# Local .terraform directories
 .terraform/
 **/.terraform/
 
-# Exclude baseline files
-**/baseline-files/*
+# Lockfile (comment out if you want to commit it for provider consistency)
+.terraform.lock.hcl
+**/.terraform.lock.hcl
 
-# Exclude deployment notes
-**/deployment-notes.txt
+# State files — never commit these (resource IDs, addressing, and secrets)
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform.tfstate.lock.info
 
-# Local APIC connection — host, user, and password must never be committed
+# Crash logs
+crash.log
+crash.*.log
+
+# Variable files — likely to contain credentials and lab addressing.
+# Already-tracked files are not affected until removed from the index.
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+**/*.tfvars
+**/*.tfvars.json
+
+# Local override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI configuration
+.terraformrc
+terraform.rc
+
+# Plan output
+*.tfplan
+*tfplan*
+plan.out
+plan.json
+**/plan.out
+
+# ============================================================================
+# Secrets and credentials
+# ============================================================================
+
 .env
+.env.*
 **/.env
+*.env
+credentials.json
+secrets.json
+secrets.yaml
+secrets.yml
+*.credentials
+*.pem
+*.key
+id_rsa*
+*.ppk
+
+# ============================================================================
+# Editor, OS, and local scratch
+# ============================================================================
+
+.vscode/
+*.code-workspace
+.idea/
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+*~
+.DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+__pycache__/
+*.py[cod]
+tmp/
+temp/
+*.tmp
+*.log
+*.backup
+*.bak
+
+# ============================================================================
+# Project-specific
+# ============================================================================
+
+**/baseline-files/*
+**/deployment-notes.txt
+**/git-ignored/
 
 # Live APIC dumps (may include lab addressing)
 diagrams/**/tenant.json
+
+# Keep templates; never commit filled-in tfvars
+!terraform.tfvars.example
+!*.example

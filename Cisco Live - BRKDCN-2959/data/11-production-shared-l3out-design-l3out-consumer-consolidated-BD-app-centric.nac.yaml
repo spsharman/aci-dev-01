@@ -159,15 +159,15 @@ apic:
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 192.168.10.1/24
+            - ip: 192.168.20.1/24
               public: true # not required when using ESG route leaking under the VRF
               shared: true # not required when using ESG route leaking under the VRF
 
-            - ip: 192.168.11.1/24
+            - ip: 192.168.21.1/24
               public: true # not required when using ESG route leaking under the VRF
               shared: true # not required when using ESG route leaking under the VRF
 
-            - ip: 192.168.12.1/24
+            - ip: 192.168.22.1/24
               public: true # not required when using ESG route leaking under the VRF
               shared: true # not required when using ESG route leaking under the VRF
 

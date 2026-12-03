@@ -368,6 +368,12 @@ apic:
           - from: 48
             description: L3out SVI ssharman.vrf-01 to Smart Switch
 
+      - name: TECDCN-2491.vrf-01
+        allocation: static
+        ranges:
+          - from: 17
+            description: tn-TECDCN-2491 L3out routed sub-interfaces to core FX switches
+
       - name: mgmt_inb
         allocation: static
         ranges:

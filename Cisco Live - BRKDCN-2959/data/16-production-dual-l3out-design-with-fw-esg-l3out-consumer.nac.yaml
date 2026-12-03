@@ -175,21 +175,21 @@ apic:
           description: configured with NAC
           alias: production-inside
           leaked_internal_prefixes:
-            - prefix: 192.168.10.0/24
+            - prefix: 192.168.20.0/24
               public: true
               destinations:
                 - tenant: BRKDCN-2959
                   vrf: vrf-01
                   public: true
                   description: Leaked to vrf-01 and advertised externally
-            - prefix: 192.168.11.0/24
+            - prefix: 192.168.21.0/24
               public: true
               destinations:
                 - tenant: BRKDCN-2959
                   vrf: vrf-01
                   public: true
                   description: Leaked to vrf-01 and advertised externally
-            - prefix: 192.168.12.0/24
+            - prefix: 192.168.22.0/24
               public: true
               destinations:
                 - tenant: BRKDCN-2959
@@ -242,7 +242,7 @@ apic:
                   send_community: false
                   send_ext_community: false
                   allowed_self_as_count: 3
-                  bfd: false
+                  bfd: true
                   disable_connected_check: false
                   ttl: 2
                   remove_all_private_as: false
@@ -264,7 +264,7 @@ apic:
                   send_community: false
                   send_ext_community: false
                   allowed_self_as_count: 3
-                  bfd: false
+                  bfd: true
                   disable_connected_check: false
                   ttl: 2
                   remove_all_private_as: false
@@ -284,7 +284,7 @@ apic:
                       port: 7
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.40/31
+                      ip: 192.168.29.0/31
                       mac: "00:11:01:07:12:FF"
                       mtu: inherit
                   ospf:
@@ -297,7 +297,7 @@ apic:
                       port: 8
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.42/31
+                      ip: 192.168.29.2/31
                       mac: "00:11:01:08:12:FF"
                       mtu: inherit
                   ospf:
@@ -310,7 +310,7 @@ apic:
                       port: 7
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.44/31
+                      ip: 192.168.29.4/31
                       mac: "00:11:02:07:12:FF"
                       mtu: inherit
                   ospf:
@@ -323,7 +323,7 @@ apic:
                       port: 8
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.46/31
+                      ip: 192.168.29.6/31
                       mac: "00:11:01:08:12:FF"
                       mtu: inherit
                   ospf:
@@ -357,7 +357,7 @@ apic:
                   send_community: false
                   send_ext_community: false
                   allowed_self_as_count: 3
-                  bfd: false
+                  bfd: true
                   disable_connected_check: false
                   ttl: 2
                   remove_all_private_as: false
@@ -379,7 +379,7 @@ apic:
                   send_community: false
                   send_ext_community: false
                   allowed_self_as_count: 3
-                  bfd: false
+                  bfd: true
                   disable_connected_check: false
                   ttl: 2
                   remove_all_private_as: false
@@ -399,7 +399,7 @@ apic:
                       port: 7
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.48/31
+                      ip: 192.168.29.8/31
                       mtu: inherit
                   ospf:
                     policy: OSPF_p2p
@@ -412,7 +412,7 @@ apic:
                       port: 8
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.50/31
+                      ip: 192.168.29.10/31
                       mtu: inherit
                   ospf:
                     policy: OSPF_p2p
@@ -425,7 +425,7 @@ apic:
                       port: 7
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.52/31
+                      ip: 192.168.29.12/31
                       mtu: inherit
                   ospf:
                     policy: OSPF_p2p
@@ -438,7 +438,7 @@ apic:
                       port: 8
                       vlan: 12
                       svi: false
-                      ip: 10.237.97.54/31
+                      ip: 192.168.29.14/31
                       mtu: inherit
                   ospf:
                     policy: OSPF_p2p
@@ -488,34 +488,34 @@ apic:
               shared: false
               nd_ra_prefix: false
 
-        - name: 192.168.10.0_24
+        - name: 192.168.20.0_24
           alias: production-subnet
           unknown_unicast: proxy
           vrf: vrf-02
           subnets:
-            - ip: 192.168.10.1/24
+            - ip: 192.168.20.1/24
               public: true # not required when using ESG route leaking under the VRF
               shared: true # not required when using ESG route leaking under the VRF
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.11.0_24
+        - name: 192.168.21.0_24
           alias: production-subnet
           unknown_unicast: proxy
           vrf: vrf-02
           subnets:
-            - ip: 192.168.11.1/24
+            - ip: 192.168.21.1/24
               public: true # not required when using ESG route leaking under the VRF
               shared: true # not required when using ESG route leaking under the VRF
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
 
-        - name: 192.168.12.0_24
+        - name: 192.168.22.0_24
           alias: production-subnet
           unknown_unicast: proxy
           vrf: vrf-02
           subnets:
-            - ip: 192.168.12.1/24
+            - ip: 192.168.22.1/24
               public: true # not required when using ESG route leaking under the VRF
               shared: true # not required when using ESG route leaking under the VRF
           dhcp_labels:
@@ -526,9 +526,9 @@ apic:
         - name: 'network-segments'
           description: EPGs provide the VLAN backing for application workloads
           endpoint_groups:      
-            - name: '192.168.10.0_24'
+            - name: '192.168.20.0_24'
               # alias:
-              bridge_domain: '192.168.10.0_24'
+              bridge_domain: '192.168.20.0_24'
               vmware_vmm_domains:
                 - name: hx-dev-01-vds-01
                   deployment_immediacy: immediate
@@ -537,9 +537,9 @@ apic:
                   secondary_vlan: 1240  
                   u_segmentation: true
 
-            - name: '192.168.11.0_24'
+            - name: '192.168.21.0_24'
               # alias:
-              bridge_domain: '192.168.11.0_24'
+              bridge_domain: '192.168.21.0_24'
               vmware_vmm_domains:
                 - name: hx-dev-01-vds-01
                   deployment_immediacy: immediate
@@ -548,9 +548,9 @@ apic:
                   secondary_vlan: 1242  
                   u_segmentation: true
 
-            - name: '192.168.12.0_24'
+            - name: '192.168.22.0_24'
               # alias:
-              bridge_domain: '192.168.12.0_24'
+              bridge_domain: '192.168.22.0_24'
               vmware_vmm_domains:
                 - name: hx-dev-01-vds-01
                   deployment_immediacy: immediate
@@ -571,10 +571,10 @@ apic:
                 providers:
                   - permit-to-application-01-all-services
               ip_subnet_selectors:
-                - value: 192.168.10.10/32
-                - value: 192.168.11.10/32
-                - value: 192.168.12.10/32
-                - value: 192.168.12.11/32
+                - value: 192.168.20.10/32
+                - value: 192.168.21.10/32
+                - value: 192.168.22.10/32
+                - value: 192.168.22.11/32
 
         - name: 'application-02'
           description: 'ESGs are used to define security groups' 
@@ -588,10 +588,10 @@ apic:
                 providers:
                   - permit-to-application-02-all-services
               ip_subnet_selectors:
-                - value: 192.168.10.20/32
-                - value: 192.168.11.20/32
-                - value: 192.168.11.21/32
-                - value: 192.168.12.20/32
+                - value: 192.168.20.20/32
+                - value: 192.168.21.20/32
+                - value: 192.168.21.21/32
+                - value: 192.168.22.20/32
 
         - name: 'application-03'
           description: 'ESGs are used to define security groups' 
@@ -605,8 +605,8 @@ apic:
                 providers:
                   - permit-to-application-03-all-services
               ip_subnet_selectors:
-                - value: 192.168.10.30/32
-                - value: 192.168.11.30/32
-                - value: 192.168.12.30/32
-                - value: 192.168.12.31/32
+                - value: 192.168.20.30/32
+                - value: 192.168.21.30/32
+                - value: 192.168.22.30/32
+                - value: 192.168.22.31/32
 

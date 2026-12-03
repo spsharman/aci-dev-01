@@ -4,7 +4,7 @@ interface Ethernet1/7.14
   mtu 9000
   encapsulation dot1q 14
   vrf member core
-  ip address 10.237.97.97/31
+  ip address 10.5.7.1/31
   ip ospf network point-to-point
   ip router ospf core area 0.0.0.0
   ip policy route-map redirect-to-nat-gateway
@@ -15,7 +15,7 @@ interface Ethernet1/7.14
   mtu 9000
   encapsulation dot1q 14
   vrf member core
-  ip address 10.237.97.103/31
+  ip address 10.5.7.7/31
   ip ospf network point-to-point
   ip router ospf core area 0.0.0.0
   ip policy route-map redirect-to-nat-gateway
@@ -23,14 +23,14 @@ interface Ethernet1/7.14
 
 router bgp 64800
   vrf core
-    neighbor 10.237.97.96
+    neighbor 10.5.7.0
       remote-as 64805
       description aci-dev-01-pod-01-leaf-1101
       update-source Ethernet1/7.14
       address-family ipv4 unicast
         next-hop-self
         soft-reconfiguration inbound always
-    neighbor 10.237.97.102
+    neighbor 10.5.7.6
       remote-as 64805
       description aci-dev-01-pod-01-leaf-1101
       update-source Ethernet1/8.14
@@ -45,7 +45,7 @@ interface Ethernet1/7.14
   mtu 9000
   encapsulation dot1q 14
   vrf member core
-  ip address 10.237.97.101/31
+  ip address 10.5.7.5/31
   ip ospf network point-to-point
   ip router ospf core area 0.0.0.0
   no shutdown
@@ -55,21 +55,21 @@ interface Ethernet1/7.14
   mtu 9000
   encapsulation dot1q 14
   vrf member core
-  ip address 10.237.97.99/31
+  ip address 10.5.7.3/31
   ip ospf network point-to-point
   ip router ospf core area 0.0.0.0
   no shutdown
 
 router bgp 64800
   vrf core
-    neighbor 10.237.97.100
+    neighbor 10.5.7.4
       remote-as 64805
       description aci-dev-01-pod-01-leaf-1101
       update-source Ethernet1/7.14
       address-family ipv4 unicast
         next-hop-self
         soft-reconfiguration inbound always
-    neighbor 10.237.97.98
+    neighbor 10.5.7.2
       remote-as 64805
       description aci-dev-01-pod-01-leaf-1101
       update-source Ethernet1/8.14
@@ -86,7 +86,7 @@ interface Ethernet1/7.14
   mtu 9000
   encapsulation dot1q 14
   vrf member core
-  ip address 10.237.97.105/31
+  ip address 10.5.7.9/31
   ip ospf network point-to-point
   ip router ospf core area 0.0.0.0
   ip policy route-map redirect-to-nat-gateway
@@ -97,7 +97,7 @@ interface Ethernet1/7.14
   mtu 9000
   encapsulation dot1q 14
   vrf member core
-  ip address 10.237.97.111/31
+  ip address 10.5.7.15/31
   ip ospf network point-to-point
   ip router ospf core area 0.0.0.0
   ip policy route-map redirect-to-nat-gateway
@@ -105,14 +105,14 @@ interface Ethernet1/7.14
 
 router bgp 64800
   vrf core
-    neighbor 10.237.97.104
+    neighbor 10.5.7.8
       remote-as 64805
       description aci-dev-01-pod-01-leaf-1101
       update-source Ethernet1/7.14
       address-family ipv4 unicast
         next-hop-self
         soft-reconfiguration inbound always
-    neighbor 10.237.97.110
+    neighbor 10.5.7.14
       remote-as 64805
       description aci-dev-01-pod-01-leaf-1101
       update-source Ethernet1/8.14
@@ -127,7 +127,7 @@ interface Ethernet1/7.14
   mtu 9000
   encapsulation dot1q 14
   vrf member core
-  ip address 10.237.97.109/31
+  ip address 10.5.7.13/31
   ip ospf network point-to-point
   ip router ospf core area 0.0.0.0
   no shutdown
@@ -137,21 +137,21 @@ interface Ethernet1/7.14
   mtu 9000
   encapsulation dot1q 14
   vrf member core
-  ip address 10.237.97.107/31
+  ip address 10.5.7.11/31
   ip ospf network point-to-point
   ip router ospf core area 0.0.0.0
   no shutdown
 
 router bgp 64800
   vrf core
-    neighbor 10.237.97.106
+    neighbor 10.5.7.10
       remote-as 64805
       description aci-dev-01-pod-02-leaf-2101
       update-source Ethernet1/8.14
       address-family ipv4 unicast
         next-hop-self
         soft-reconfiguration inbound always
-    neighbor 10.237.97.108
+    neighbor 10.5.7.12
       remote-as 64805
       description aci-dev-01-pod-02-leaf-2102
       update-source Ethernet1/7.14
