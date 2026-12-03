@@ -3,7 +3,8 @@ variable "apic_username" {
 }
 
 variable "apic_password" {
-  type = string
+  type      = string
+  sensitive = true
 }
 
 variable "apic_url" {
