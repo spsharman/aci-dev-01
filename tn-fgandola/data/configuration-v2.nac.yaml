@@ -1,0 +1,809 @@
+# Notes:
+# Tenant fgandola - personal lab tenant, primarily used for firewall testing
+# Subnet 10.5.24.0/21
+#   10.5.24.0/24 - 10.5.27.0/24  bridge domains, one EPG per bridge domain
+#   10.5.28.0/24                 bridge domain (leaked to shared-services:vrf-01)
+#   10.5.29.0/24 - 10.5.31.0/24  spare
+#   1.1.1.0/24                   FTD cluster subnet (not advertised)
+#   6.6.6.0/24                   PBR bridge domain data-01 (not advertised)
+#   7.7.7.0/24                   PBR bridge domain data-02 (not advertised)
+# No tenant L3Out. Workload prefixes are leaked to shared-services:vrf-01 (public) and advertised by the shared-services L3Out.
+# DHCP relay via dhcp.uktme.cisco.com in shared-services (l3out shared-services.vrf-01-bgp-as-64801).
+# Single VRF vrf-01 with net-centric EPGs (network-segments) plus ESGs:
+#   - applications: development/production (tag selectors)
+#   - network-security-groups: one ESG per EPG
+# L4-L7 FTD 4112 one-arm/two-arm PBR service graphs are present but commented out.
+# Modelled on tn-tech-elevate/Network-as-Code/data/00-base-network.nac.yaml.
+---
+apic:
+
+# Tenants: Location in GUI: `Tenants`
+  tenants:
+    - name: fgandola
+      managed: true
+      description: 10.5.24.0/21
+      security_domains:
+        - fgandola
+
+# Policies: Location in GUI: `Tenants` » `XXX` » `Policies`
+      policies:
+
+# DHCP Relay Policies: Location in GUI: `Tenants` » `XXX` » `Policies` » `Protocol` » `DHCP` » `Relay Policies`
+        dhcp_relay_policies:
+          - name: dhcp.uktme.cisco.com
+            description: "dhcp.uktme.cisco.com"
+            providers:
+              - ip: 10.237.97.133
+                type: external_epg
+                tenant: shared-services
+                l3out: shared-services.vrf-01-bgp-as-64801
+                external_endpoint_group: core-services-subnets
+
+# IP SLA Policies: Location in GUI: `Tenants` » `XXX` » `Policies` » `Protocol` » `IP SLA` » `IP SLA Monitoring Policies`
+        ip_sla_policies:
+          - name: icmp-default-timers
+            description: This policy sends a icmp ping every 60 seconds
+            frequency: 60
+            multiplier: 3
+            sla_type: icmp
+
+          - name: icmp-aggressive-timers
+            description: This policy sends a icmp ping every 1 second
+            frequency: 1
+            multiplier: 3
+            sla_type: icmp
+
+          - name: l2ping-default-timers
+            description: This policy send a l2ping every 60 seconds
+            frequency: 60
+            multiplier: 3
+            sla_type: l2ping
+
+          - name: l2ping-aggressive-timers
+            description: This policy sends a l2ping ping every 1 second
+            frequency: 1
+            multiplier: 3
+            sla_type: l2ping
+
+# Services: Location in GUI: `Tenants` » `XXX` » `Services`
+#       services:
+# Redirect Policies: Location in GUI: `Tenants` » `XXX` » `Policies` » `Protocol` » `L4-L7 Policy-Based Redirect`
+#         redirect_policies:
+#           - name: redirect-to-ftd-4112-cluster-data-01
+#             ip_sla_policy: icmp-aggressive-timers
+#             l3_destinations:
+#               - ip: 6.6.6.10
+#                 mac: 00:08:E3:D4:E5:F6
+#                 redirect_health_group: ftd-4112-cluster-data-01
+
+#           - name: redirect-to-ftd-4112-cluster-data-02
+#             ip_sla_policy: icmp-aggressive-timers
+#             l3_destinations:
+#               - ip: 7.7.7.10
+#                 mac: 00:08:E3:D4:BB:BB
+#                 redirect_health_group: ftd-4112-cluster-data-02
+
+#           - name: redirect-to-ftd-4112-cluster-data-01-L2
+#             type: L2
+#             ip_sla_policy: l2ping-aggressive-timers
+#             # threshold: true
+#             # threshold_down_action: deny
+#             # max_threshold: 100
+#             # min_threshold: 50
+#             l1l2_destinations:
+#               - name: ftd-4112-cluster-01-data-01
+#                 redirect_health_group: ftd-4112-cluster-data-01-L2
+#                 mac: 00:08:E3:D4:E5:F6
+#                 concrete_interface:
+#                   l4l7_device: ftd-4112-two-arm-L2
+#                   concrete_device: ftd-4112-cluster
+#                   interface: data-01-vlan-12-L2
+
+#           - name: redirect-to-ftd-4112-cluster-data-02-L2
+#             type: L2
+#             ip_sla_policy: l2ping-aggressive-timers
+#             # threshold: true
+#             # threshold_down_action: deny
+#             # max_threshold: 100
+#             # min_threshold: 50
+#             l1l2_destinations:
+#               - name: ftd-4112-cluster-01-data-02
+#                 redirect_health_group: ftd-4112-cluster-data-02-L2
+#                 mac: 00:08:E3:D4:BB:BB
+#                 concrete_interface:
+#                   l4l7_device: ftd-4112-two-arm-L2
+#                   concrete_device: ftd-4112-cluster
+#                   interface: data-02-vlan-13-L2
+
+# Redirect Health Groups: Location in GUI: `Tenants` » `XXX` » `Policies` » `Protocol` » `L4-L7 Redirect Health Groups`
+#         redirect_health_groups:
+#           - name: ftd-4112-cluster-data-01
+#           - name: ftd-4112-cluster-data-02
+#           - name: ftd-4112-cluster-data-01-L2
+#           - name: ftd-4112-cluster-data-02-L2
+
+# Imported L4L7 Devices: Location in GUI: `Tenants` » `XXX` » `Services` » `L4-L7` » `Imported Devices`
+#         # imported_l4l7_devices:
+#         #   - name: ftd-4112-one-arm-L3
+#         #     tenant: shared-services
+
+#         #   - name: ftd-4112-two-arm-L3
+#         #     tenant: shared-services
+
+#         #   - name: ftd-4112-two-arm-L2
+#         #     tenant: shared-services
+
+# L4L7 Devices: Location in GUI: `Tenants` » `XXX` » `Services` » `L4-L7` » `Devices`
+#         l4l7_devices:
+#           - name: ftd-4112-one-arm-L3
+#             physical_domain: firewalls
+#             context_aware: single-Context
+#             type: PHYSICAL
+#             function: GoTo
+#             service_type: FW
+#             trunking: false
+#             concrete_devices:
+#               - name: ftd-4112-cluster
+#                 interfaces:
+#                   - name: data
+#                     node_id: 101
+#                     node2_id: 102
+#                     channel: vpc_to_ftd-4112-cluster-data-01
+#             logical_interfaces:
+#               - name: data
+#                 vlan: 12
+#                 concrete_interfaces:
+#                   - device: ftd-4112-cluster
+#                     interface_name: data
+
+#           - name: ftd-4112-two-arm-L3
+#             physical_domain: firewalls
+#             context_aware: single-Context
+#             type: PHYSICAL
+#             function: GoTo
+#             service_type: FW
+#             trunking: false
+#             concrete_devices:
+#               - name: ftd-4112-cluster
+#                 interfaces:
+#                   - name: data-01-vlan-12
+#                     node_id: 101
+#                     node2_id: 102
+#                     channel: vpc_to_ftd-4112-cluster-data-01
+#                   - name: data-02-vlan-13
+#                     node_id: 101
+#                     node2_id: 102
+#                     channel: vpc_to_ftd-4112-cluster-data-02
+#             logical_interfaces:
+#               - name: consumer
+#                 vlan: 12
+#                 concrete_interfaces:
+#                   - device: ftd-4112-cluster
+#                     interface_name: data-01-vlan-12
+#               - name: provider
+#                 vlan: 13
+#                 concrete_interfaces:
+#                   - device: ftd-4112-cluster
+#                     interface_name: data-02-vlan-13
+
+# # Manually configured in main.tf due to NAC active/active support
+#           - name: ftd-4112-two-arm-L2
+#             physical_domain: firewalls
+#             context_aware: single-Context
+#             type: PHYSICAL
+#             function: L2
+#             service_type: OTHERS
+#             trunking: false
+#             concrete_devices:
+#               - name: ftd-4112-cluster
+#                 interfaces:
+#                   - name: data-01-vlan-12-L2
+#                     node_id: 101
+#                     node2_id: 102
+#                     channel: vpc_to_ftd-4112-cluster-data-01
+#                     # vlan: 12
+#                   - name: data-02-vlan-13-L2
+#                     node_id: 101
+#                     node2_id: 102
+#                     channel: vpc_to_ftd-4112-cluster-data-02
+#                     # vlan: 13
+#             logical_interfaces:
+#               - name: consumer
+#                 vlan: 12
+#                 concrete_interfaces:
+#                   - device: ftd-4112-cluster
+#                     interface_name: data-01-vlan-12-L2
+#               - name: provider
+#                 vlan: 13
+#                 concrete_interfaces:
+#                   - device: ftd-4112-cluster
+#                     interface_name: data-02-vlan-13-L2
+
+# Service Graph Templates: Location in GUI: `Tenants` » `XXX` » `Services` » `L4-L7` » `Service Graph Templates`
+#         service_graph_templates:
+#           - name: ftd-4112-one-arm-L3
+#             template_type: FW_ROUTED
+#             redirect: true
+#             share_encapsulation: false
+#             device:
+#               tenant: fgandola
+#               name: ftd-4112-one-arm-L3
+#             consumer:
+#               direct_connect: false
+#             provider:
+#               direct_connect: true
+
+#           - name: ftd-4112-two-arm-L2
+#             template_type: OTHER
+#             redirect: true
+#             share_encapsulation: false
+#             device:
+#               tenant: fgandola
+#               name: ftd-4112-two-arm-L2
+#             consumer:
+#               direct_connect: false
+#             provider:
+#               direct_connect: true
+
+#           - name: ftd-4112-two-arm-L3
+#             template_type: FW_ROUTED
+#             redirect: true
+#             share_encapsulation: false
+#             device:
+#               tenant: fgandola
+#               name: ftd-4112-two-arm-L3
+#             consumer:
+#               direct_connect: false
+#             provider:
+#               direct_connect: true
+
+# Device Selection Policies: Location in GUI: `Tenants` » `XXX` » `Services` » `L4-L7` » `Device Selection Policies`
+#         device_selection_policies:
+# # Device selection policy for one-arm-L3
+#           - contract: any
+#             service_graph_template: ftd-4112-one-arm-L3
+#             consumer:
+#               redirect_policy:
+#                 name: redirect-to-ftd-4112-cluster-data-01
+#               logical_interface: data
+#               bridge_domain:
+#                 name: 6.6.6.0_24
+#             provider:
+#               redirect_policy:
+#                 name: redirect-to-ftd-4112-cluster-data-01
+#               logical_interface: data
+#               bridge_domain:
+#                 name: 6.6.6.0_24
+
+# # Device selection policy for two-arm-L2
+#           - contract: any
+#             service_graph_template: ftd-4112-two-arm-L2
+#             consumer:
+#               redirect_policy:
+#                 name: redirect-to-ftd-4112-cluster-data-01-L2
+#               logical_interface: consumer
+#               bridge_domain:
+#                 name: ftd-4112-consumer-L2
+#             provider:
+#               redirect_policy:
+#                 name: redirect-to-ftd-4112-cluster-data-02-L2
+#               logical_interface: provider
+#               bridge_domain:
+#                 name: ftd-4112-provider-L2
+
+# # Device selection policy for two-arm-L3
+#           - contract: any
+#             service_graph_template: ftd-4112-two-arm-L3
+#             consumer:
+#               redirect_policy:
+#                 name: redirect-to-ftd-4112-cluster-data-01
+#               logical_interface: consumer
+#               bridge_domain:
+#                 name: 6.6.6.0_24
+#             provider:
+#               redirect_policy:
+#                 name: redirect-to-ftd-4112-cluster-data-02
+#               logical_interface: provider
+#               bridge_domain:
+#                 name: 7.7.7.0_24
+
+# Filters: Location in GUI: `Tenants` » `XXX` » `Contracts` » `Filters`
+      filters:
+        - name: 'icmp'
+          entries:
+            - name: 'icmp'
+              protocol: icmp
+
+        - name: 'src-any-dst-any'
+          entries:
+            - name: 'src-any-dst-any'
+              ethertype: unspecified
+
+        - name: 'tcp-src-any-dst-22'
+          entries:
+            - name: 'tcp-src-any-dst-22'
+              ethertype: ipv4
+              protocol: tcp
+              destination_from_port: 22
+              destination_to_port: 22
+
+        - name: 'tcp-src-any-dst-151'
+          entries:
+            - name: 'tcp-src-any-dst-151'
+              ethertype: ipv4
+              protocol: tcp
+              destination_from_port: 151
+              destination_to_port: 151
+
+        - name: 'tcp-src-any-dst-152'
+          entries:
+            - name: 'tcp-src-any-dst-152'
+              ethertype: ipv4
+              protocol: tcp
+              destination_from_port: 152
+              destination_to_port: 152
+
+        - name: 'tcp-src-any-dst-80'
+          entries:
+            - name: 'tcp-src-any-dst-80'
+              ethertype: ipv4
+              protocol: tcp
+              destination_from_port: 80
+              destination_to_port: 80
+
+        - name: 'tcp-src-any-dst-443'
+          entries:
+            - name: 'tcp-src-any-dst-443'
+              ethertype: ipv4
+              protocol: tcp
+              destination_from_port: 443
+              destination_to_port: 443
+
+# Imported Contracts: Location in GUI: `Tenants` » `XXX` » `Contracts` » `Imported`
+      imported_contracts:
+        - name: permit-to-shared-services-all-external-subnets
+          tenant: shared-services
+          contract: permit-to-all-external-subnets
+
+        - name: permit-from-shared-services-core-services
+          tenant: shared-services
+          contract: permit-from-core-services
+
+        - name: permit-to-shared-services-core-services
+          tenant: shared-services
+          contract: permit-to-core-services
+
+        - name: permit-from-shared-services-lab-desktops
+          tenant: shared-services
+          contract: permit-from-lab-desktops
+
+# Contracts: Location in GUI: `Tenants` » `XXX` » `Contracts` » `Standard`
+      contracts:
+          - name: inter-epg
+            scope: context
+            subjects:
+              - name: redirect
+                filters:
+                  - filter: 'icmp'
+                    action: permit
+                  - filter: 'tcp-src-any-dst-22'
+                    action: permit
+
+          - name: inter-esg
+            scope: context
+            subjects:
+              - name: redirect
+                filters:
+                  - filter: 'icmp'
+                    action: permit
+                  - filter: 'tcp-src-any-dst-22'
+                    action: permit
+
+          - name: intra-esg-production
+            scope: context
+            subjects:
+              - name: redirect
+                filters:
+                  - filter: 'icmp'
+                    action: permit
+                  - filter: 'tcp-src-any-dst-22'
+                    action: permit
+
+          - name: permit-to-development
+            description: permit to development applications
+            scope: tenant
+            subjects:
+              - name: src-any-dst-any
+                filters:
+                  - filter: src-any-dst-any
+
+          - name: permit-to-esg-10.5.24.0_24
+            scope: context
+            subjects:
+              - name: redirect
+                filters:
+                  - filter: 'tcp-src-any-dst-151'
+                    action: permit
+
+          - name: permit-to-esg-10.5.25.0_24
+            scope: context
+            subjects:
+              - name: redirect
+                filters:
+                  - filter: 'tcp-src-any-dst-152'
+                    action: permit
+
+          - name: permit-to-production
+            description: permit to production applications
+            scope: tenant
+            subjects:
+              - name: src-any-dst-any
+                filters:
+                  - filter: src-any-dst-any
+
+          - name: permit-to-tn-fgandola
+            description: permit to tenant
+            scope: global
+            subjects:
+              - name: src-any-dst-any
+                filters:
+                  - filter: src-any-dst-any
+
+          - name: permit-to-vzAny
+            description: vzAny is contract Provider
+            scope: tenant
+            subjects:
+              - name: src-any-dst-any
+                filters:
+                  - filter: src-any-dst-any
+
+          - name: permit-from-vzAny
+            description: vzAny is contract Consumer
+            scope: tenant
+            subjects:
+              - name: src-any-dst-any
+                filters:
+                  - filter: src-any-dst-any
+
+# VRFs: Location in GUI: `Tenants` » `XXX` » `Networking` » `VRFs`
+      vrfs:
+        - name: vrf-01
+          description: configured with NAC
+          alias: internal-vrf-01
+          contracts:
+            imported_consumers:
+              - permit-to-shared-services-all-external-subnets
+              - permit-from-shared-services-core-services
+              - permit-to-shared-services-core-services
+              - permit-from-shared-services-lab-desktops
+          leaked_internal_prefixes:
+            - prefix: 10.5.24.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+            - prefix: 10.5.25.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+            - prefix: 10.5.26.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+            - prefix: 10.5.27.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+            - prefix: 10.5.28.0/24
+              public: true
+              destinations:
+                - tenant: shared-services
+                  vrf: vrf-01
+
+# Bridge Domains: Location in GUI: `Tenants` » `XXX` » `Networking` » `Bridge Domains`
+      bridge_domains:
+        - name: 1.1.1.0_24
+          description: FTD Cluster subnet
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          subnets:
+            - ip: 1.1.1.254/24
+              public: false
+              shared: false
+              nd_ra_prefix: false
+
+        - name: 6.6.6.0_24
+          description: PBR subnet data-01
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          subnets:
+            - ip: 6.6.6.1/24
+              public: false
+              shared: false
+              nd_ra_prefix: false
+
+        - name: 7.7.7.0_24
+          description: PBR subnet data-02
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          subnets:
+            - ip: 7.7.7.1/24
+              public: false
+              shared: false
+              nd_ra_prefix: false
+
+        - name: 10.5.24.0_24
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          subnets:
+            - ip: 10.5.24.1/24
+              public: true
+              shared: true
+              nd_ra_prefix: false
+          dhcp_labels:
+            - dhcp_relay_policy: dhcp.uktme.cisco.com
+
+        - name: 10.5.25.0_24
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          subnets:
+            - ip: 10.5.25.1/24
+              public: true
+              shared: true
+              nd_ra_prefix: false
+          dhcp_labels:
+            - dhcp_relay_policy: dhcp.uktme.cisco.com
+
+        - name: 10.5.26.0_24
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          subnets:
+            - ip: 10.5.26.1/24
+              public: true
+              shared: true
+              nd_ra_prefix: false
+          dhcp_labels:
+            - dhcp_relay_policy: dhcp.uktme.cisco.com
+
+        - name: 10.5.27.0_24
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          subnets:
+            - ip: 10.5.27.1/24
+              public: true
+              shared: true
+              nd_ra_prefix: false
+          dhcp_labels:
+            - dhcp_relay_policy: dhcp.uktme.cisco.com
+
+        - name: 10.5.28.0_24
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          subnets:
+            - ip: 10.5.28.1/24
+              public: true
+              shared: true
+              nd_ra_prefix: false
+          dhcp_labels:
+            - dhcp_relay_policy: dhcp.uktme.cisco.com
+
+        - name: ftd-4112-consumer-L2
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          arp_flooding: false
+
+        - name: ftd-4112-provider-L2
+          alias: internal-vrf-01
+          unknown_unicast: proxy
+          vrf: vrf-01
+          arp_flooding: false
+
+# Application profiles: Location in GUI: `Tenants` » `XXX` » `Application Profiles`
+      application_profiles:
+
+# Application Profile: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX`
+        - name: 'applications'
+          description: 'ESGs are used to define security groups'
+
+# Endpoint Security Groups: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX` » `Endpoint Security Groups`
+          endpoint_security_groups:
+            - name: development
+              vrf: vrf-01
+              shutdown: false
+              intra_esg_isolation: false
+              preferred_group: false
+              tag_selectors:
+                - key: Function
+                  operator: equals
+                  value: tn-fgandola:applications:development
+              contracts:
+                consumers:
+                  - permit-to-production
+
+            - name: production
+              vrf: vrf-01
+              shutdown: false
+              intra_esg_isolation: false
+              preferred_group: false
+              tag_selectors:
+                - key: Function
+                  operator: equals
+                  value: tn-fgandola:applications:production
+              contracts:
+                providers:
+                  - permit-to-production
+                intra_esgs:
+                  - intra-esg-production
+
+# Application Profile: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX`
+        # - name: 'firewalls'
+# Application EPGs: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX` » `Application EPGs`
+        #   endpoint_groups:
+        #     - name: ftd-ccl
+        #       alias: internal-vrf-01
+        #       bridge_domain: 1.1.1.0_24
+        #       physical_domains:
+        #         - firewalls
+        #       static_ports:
+        #         - channel: "vpc_to_ftd-4112-01-ccl"
+        #           node_id: 101
+        #           node2_id: 102
+        #           vlan: 11
+        #           mode: untagged
+        #           deployment_immediacy: immediate
+        #         - channel: "vpc_to_ftd-4112-02-ccl"
+        #           node_id: 101
+        #           node2_id: 102
+        #           vlan: 11
+        #           mode: untagged
+        #           deployment_immediacy: immediate
+
+        #     - name: ftd-mgmt
+        #       alias: internal-vrf-01
+        #       bridge_domain: 10.237.100.x_24
+        #       physical_domains:
+        #         - firewalls
+        #       static_ports:
+        #         - channel: "vpc_to_ftd-4112-01-mgmt"
+        #           node_id: 101
+        #           node2_id: 102
+        #           vlan: 10
+        #           mode: untagged
+        #           deployment_immediacy: immediate
+        #         - channel: "vpc_to_ftd-4112-02-mgmt"
+        #           node_id: 101
+        #           node2_id: 102
+        #           vlan: 10
+        #           mode: untagged
+        #           deployment_immediacy: immediate
+        #       contracts:
+        #         providers:
+        #           - permit-to-tn-fgandola
+        #         imported_consumers:
+        #           - permit-to-shared-services-ftd-management-ftd-mgmt
+
+# Application Profile: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX`
+        - name: 'network-segments'
+          description: EPGs provide the VLAN backing for application workloads - no contracts on EPGs
+
+# Application EPGs: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX` » `Application EPGs`
+          endpoint_groups:
+            - name: '10.5.24.0_24'
+              description: no contracts on this EPG, use ESGs for contracts
+              alias: internal-vrf-01
+              bridge_domain: '10.5.24.0_24'
+              vmware_vmm_domains:
+                - name: 'hx-dev-01-vds-01'
+                  u_segmentation: true
+                  primary_vlan: 1263
+                  secondary_vlan: 1264
+                  deployment_immediacy: immediate
+                  resolution_immediacy: immediate
+
+            - name: '10.5.25.0_24'
+              description: no contracts on this EPG, use ESGs for contracts
+              alias: internal-vrf-01
+              bridge_domain: '10.5.25.0_24'
+              vmware_vmm_domains:
+                - name: 'hx-dev-01-vds-01'
+                  u_segmentation: true
+                  primary_vlan: 1265
+                  secondary_vlan: 1266
+                  deployment_immediacy: immediate
+                  resolution_immediacy: immediate
+
+            - name: '10.5.26.0_24'
+              description: no contracts on this EPG, use ESGs for contracts
+              alias: internal-vrf-01
+              bridge_domain: '10.5.26.0_24'
+              vmware_vmm_domains:
+                - name: 'hx-dev-01-vds-01'
+                  u_segmentation: true
+                  primary_vlan: 1267
+                  secondary_vlan: 1268
+                  deployment_immediacy: immediate
+                  resolution_immediacy: immediate
+
+            - name: '10.5.27.0_24'
+              description: no contracts on this EPG, use ESGs for contracts
+              alias: internal-vrf-01
+              bridge_domain: '10.5.27.0_24'
+              vmware_vmm_domains:
+                - name: 'hx-dev-01-vds-01'
+                  u_segmentation: true
+                  primary_vlan: 1269
+                  secondary_vlan: 1270
+                  deployment_immediacy: immediate
+                  resolution_immediacy: immediate
+
+# Application Profile: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX`
+        - name: 'network-security-groups'
+          description: 'ESGs are used to define security groups'
+
+# Endpoint Security Groups: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX` » `Endpoint Security Groups`
+          endpoint_security_groups:
+            - name: epg-10.5.24.0_24
+              vrf: vrf-01
+              shutdown: false
+              intra_esg_isolation: false
+              preferred_group: false
+              contracts:
+                consumers:
+                  - inter-esg
+                  - permit-to-esg-10.5.25.0_24
+                providers:
+                  - permit-to-esg-10.5.24.0_24
+              epg_selectors:
+                - application_profile: 'network-segments'
+                  endpoint_group: '10.5.24.0_24'
+
+            - name: epg-10.5.25.0_24
+              vrf: vrf-01
+              shutdown: false
+              intra_esg_isolation: false
+              preferred_group: false
+              contracts:
+                consumers:
+                  - permit-to-esg-10.5.24.0_24
+                providers:
+                  - inter-esg
+                  - permit-to-esg-10.5.25.0_24
+              epg_selectors:
+                - application_profile: 'network-segments'
+                  endpoint_group: '10.5.25.0_24'
+
+            - name: epg-10.5.26.0_24
+              vrf: vrf-01
+              shutdown: false
+              intra_esg_isolation: false
+              preferred_group: false
+              contracts:
+                consumers:
+                  - inter-esg
+              epg_selectors:
+                - application_profile: 'network-segments'
+                  endpoint_group: '10.5.26.0_24'
+
+            - name: epg-10.5.27.0_24
+              vrf: vrf-01
+              shutdown: false
+              intra_esg_isolation: false
+              preferred_group: false
+              contracts:
+                consumers:
+                  - inter-esg
+              epg_selectors:
+                - application_profile: 'network-segments'
+                  endpoint_group: '10.5.27.0_24'
