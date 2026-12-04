@@ -16,7 +16,9 @@ module "aci" {
   source  = "netascode/nac-aci/aci"
   version = "2.1.0"
 
-  yaml_directories = ["data"]
+  # yaml_directories = ["data"]
+  # yaml_files = ["data/configuration-v1.nac.yaml"]
+  yaml_files = ["data/configuration-v2.nac.yaml"]
 
   manage_access_policies    = false
   manage_fabric_policies    = false
