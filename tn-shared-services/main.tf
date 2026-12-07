@@ -18,7 +18,9 @@ module "aci" {
   # yaml_directories = ["data"]
   # yaml_files = ["data/configuration.nac.yaml"]
   # yaml_files = ["data/configuration-bgp-applied-to-node-v1.nac.yaml"]
-  yaml_files = ["data/configuration-bgp-applied-to-node-v2.nac.yaml"]
+  # yaml_files = ["data/configuration-bgp-applied-to-node-v2.nac.yaml"]
+  # yaml_files = ["data/configuration-bgp-applied-to-node-v3.nac.yaml"]
+  yaml_files = ["data/configuration-bgp-applied-to-node-v4.nac.yaml"]
 
   manage_access_policies    = false
   manage_fabric_policies    = false
