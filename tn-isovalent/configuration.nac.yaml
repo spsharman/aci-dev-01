@@ -941,6 +941,11 @@ apic:
                   public: true
                 - tenant: isovalent
                   vrf: vrf-03
+            - prefix: 10.100.13.0/24
+              public: true
+              destinations:
+                - tenant: isovalent
+                  vrf: vrf-01
           leaked_external_prefixes:
             - prefix: 10.100.0.0/23
               # from_prefix_length: 32
@@ -2127,6 +2132,20 @@ apic:
           #   - dhcp_relay_policy: dhcp.uktme.cisco.com
           #     scope: tenant
 
+        - name: 10.100.13.0_24
+          description: Bare-metal nodes subnet (via Linux subinterface)
+          alias: vrf-02-bm-nodes-subnet-new
+          unknown_unicast: proxy
+          vrf: vrf-02
+          subnets:
+            - ip: 10.100.13.1/24
+              public: true
+              shared: false
+              nd_ra_prefix: false
+          dhcp_labels:
+            - dhcp_relay_policy: dhcp.uktme.cisco.com
+              scope: tenant
+
 # Application Profile: Location in GUI: `Tenants` » `XXX` » `Application Profiles`
       application_profiles:
 
@@ -2189,6 +2208,61 @@ apic:
                   u_segmentation: false
                   deployment_immediacy: immediate
                   resolution_immediacy: immediate
+
+            - name: '10.100.13.0_24'
+              description: Bare-metal nodes via Linux subinterface (new VLAN)
+              bridge_domain: '10.100.13.0_24'
+              physical_domains:
+                - isovalent-nodes
+              static_ports:
+                - channel: vpc_to_c220m5-WZP220811XJ
+                  pod_id: 1
+                  node_id: 1101
+                  node2_id: 1102
+                  vlan: 54
+                  deployment_immediacy: immediate
+                - channel: vpc_to_c220m5-WZP220811XT
+                  pod_id: 1
+                  node_id: 1101
+                  node2_id: 1102
+                  vlan: 54
+                  deployment_immediacy: immediate
+                - channel: vpc_to_c220m5-WZP220811YV
+                  pod_id: 1
+                  node_id: 1101
+                  node2_id: 1102
+                  vlan: 54
+                  deployment_immediacy: immediate
+                - channel: vpc_to_c220m5-WZP220811X8
+                  pod_id: 1
+                  node_id: 1101
+                  node2_id: 1102
+                  vlan: 54
+                  deployment_immediacy: immediate
+                - channel: vpc_to_c220m5-WZP220811YQ
+                  pod_id: 1
+                  node_id: 1101
+                  node2_id: 1102
+                  vlan: 54
+                  deployment_immediacy: immediate
+                - channel: vpc_to_c220m5-WZP22031ETX
+                  pod_id: 2
+                  node_id: 2103
+                  node2_id: 2104
+                  vlan: 54
+                  deployment_immediacy: immediate
+                - channel: vpc_to_c220m5-WZP22031ETL
+                  pod_id: 2
+                  node_id: 2103
+                  node2_id: 2104
+                  vlan: 54
+                  deployment_immediacy: immediate
+                - channel: vpc_to_c220m5-WZP22031EUJ
+                  pod_id: 2
+                  node_id: 2103
+                  node2_id: 2104
+                  vlan: 54
+                  deployment_immediacy: immediate
 
 # Application Profile: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX`
         - name: 'network-segments-esgs'
@@ -2268,6 +2342,23 @@ apic:
               epg_selectors:
                 - application_profile: 'network-segments'
                   endpoint_group: '10.100.9.0_24'
+
+            - name: 10.100.13.0_24-bm-nodes
+              description: Bare-metal nodes ESG (new VLAN)
+              vrf: vrf-02
+              shutdown: false
+              intra_esg_isolation: false
+              preferred_group: false
+              epg_selectors:
+                - application_profile: 'network-segments'
+                  endpoint_group: '10.100.13.0_24'
+              contracts:
+                consumers:
+                  - permit-to-all-external-subnets
+                  - permit-from-core-services
+                  - permit-to-core-services
+                  - permit-to-lab-desktops
+                providers: []
 
 # Application Profile: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX`
         - name: 'egress-subnets-esgs'
