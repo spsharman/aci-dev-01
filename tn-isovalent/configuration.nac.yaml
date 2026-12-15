@@ -771,6 +771,16 @@ apic:
               filters:
                 - filter: icmp
 
+        - name: permit-to-network-segments-10.100.13.0_24
+          scope: tenant
+          subjects:
+            - name: permit-ipv4-src-any-dst-any
+              filters:
+                - filter: ipv4-src-any-dst-any
+            - name: icmp
+              filters:
+                - filter: icmp
+
         - name: permit-from-core-services
           scope: tenant
           subjects:
@@ -2358,7 +2368,9 @@ apic:
                   - permit-from-core-services
                   - permit-to-core-services
                   - permit-to-lab-desktops
-                providers: []
+                  - permit-to-node-subnet
+                providers:
+                  - permit-to-network-segments-10.100.13.0_24
 
 # Application Profile: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX`
         - name: 'egress-subnets-esgs'
@@ -2449,6 +2461,7 @@ apic:
                   - permit-to-ilb-vip-subnet
                   - permit-to-pod-subnet-cluster-1
                   - permit-to-pod-subnet-cluster-2
+                  - permit-to-network-segments-10.100.13.0_24
 
 # Application Profile: Location in GUI: `Tenants` » `XXX` » `Application Profiles` » `XXX`
         - name: 'external-subnets-esgs'
