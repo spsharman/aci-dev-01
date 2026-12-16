@@ -2353,7 +2353,7 @@ apic:
                 - application_profile: 'network-segments'
                   endpoint_group: '10.100.9.0_24'
 
-            - name: 10.100.13.0_24-bm-nodes
+            - name: 10.100.13.0_24
               description: Bare-metal nodes ESG (new VLAN)
               vrf: vrf-02
               shutdown: false
