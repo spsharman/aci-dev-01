@@ -350,7 +350,7 @@ apic:
           - from: 53
             description: L3out to isovalent.vrf-02 subnet 10.100.4.0/23
           - from: 54
-            description: RESERVED
+            description: Isovalent LocalAccess segment 10.100.13.0/24
           - from: 55
             description: RESERVED
           - from: 56

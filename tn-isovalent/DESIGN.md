@@ -144,6 +144,30 @@ Shared:        false
 
 **Use Case:** Internal Policy-Based Routing (PBR) subnet for traffic steering; not advertised externally
 
+#### 4. 10.100.13.0_24 (Bare-Metal Nodes via VLAN Subinterface) — NEW
+```
+Alias:         vrf-02-bm-nodes-subnet-new
+Subnet:        10.100.13.1/24
+Gateway:       10.100.13.1
+Scope:         Public (not shared)
+DHCP:          dhcp.uktme.cisco.com
+Traffic Mode:  Proxy (unknown unicast)
+Endpoints:     Physical Domain (isovalent-nodes)
+EPG Name:      10.100.13.0_24
+VLAN:          54 (tagged access on vpc_to_smart-switch)
+Shared:        false (internal segment)
+ND/RA Prefix:  Disabled
+```
+
+**Use Case:** New dedicated subnet for bare-metal Kubernetes nodes using VLAN 54 (tagged subinterface on Linux). Nodes can reach external lab networks and core services. ESG provides contract-based access control.
+
+**Integration Notes:**
+- Nodes connect via physical domain "isovalent-nodes" on vpc_to_smart-switch port-channel
+- VLAN 54 is configured on the ACI leaf nodes (1101/1102) and ToR switch ports
+- Nodes need Linux VLAN interface: `ip link add link eth0 name eth0.54 type vlan id 54`
+- Configure IP within 10.100.13.0/24 range (gateway: 10.100.13.1)
+- Static port bindings: vpc_to_smart-switch, VLAN 54 on nodes 1101/1102 (nodes 2101/2102 may be added later)
+
 ### vrf-03 Bridge-Domains
 
 #### 1. 10.100.7.0_24 (Internal Segment)
@@ -203,6 +227,7 @@ Shared:        false
 |--------|-----|------|--------------|---------|
 | 10.237.101.96/28 | vrf-02 | Public | 14 | Corporate/Management |
 | 10.237.101.144/28 | vrf-02 | Public | 14 | Corporate/Management (Secondary) |
+| 10.100.13.0/24 | vrf-02 | Public | 254 | Bare-Metal Nodes (NEW) |
 | 10.100.7.0/24 | vrf-03 | Public | 254 | Internal Services |
 | 10.100.8.0/24 | vrf-03 | Public | 254 | Internal Services |
 | 10.100.9.0/24 | vrf-03 | Reserved | - | Reserved/Future |
@@ -210,6 +235,7 @@ Shared:        false
 
 **Tenant Allocations:**
 - Total Corporate: 28 addresses (10.237.101.96/28 + 10.237.101.144/28)
+- Bare-Metal Nodes: 254 addresses (10.100.13.0/24) — NEW
 - Total Internal (vrf-03): 508 addresses (10.100.7.0/24 + 10.100.8.0/24)
 - PBR Steering: 254 addresses per VRF (not advertised)
 
