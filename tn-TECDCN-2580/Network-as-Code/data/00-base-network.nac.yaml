@@ -113,6 +113,17 @@ apic:
                   router_id_as_loopback: false
                   loopbacks:
                     - 111.101.11.11
+                  static_routes:
+                    - prefix: 12.0.0.3/32
+                      next_hops:
+                        - ip: 10.5.79.1
+                          preference: 1
+                          type: prefix
+                    - prefix: 12.0.0.4/32
+                      next_hops:
+                        - ip: 10.5.79.3
+                          preference: 1
+                          type: prefix
 
                 - node_id: 1102
                   pod_id: 1
@@ -120,6 +131,17 @@ apic:
                   router_id_as_loopback: false
                   loopbacks:
                     - 111.102.11.11
+                  static_routes:
+                    - prefix: 12.0.0.3/32
+                      next_hops:
+                        - ip: 10.5.79.7
+                          preference: 1
+                          type: prefix
+                    - prefix: 12.0.0.4/32
+                      next_hops:
+                        - ip: 10.5.79.5
+                          preference: 1
+                          type: prefix
 
               bgp_peers:
 
@@ -236,6 +258,17 @@ apic:
                   router_id_as_loopback: false
                   loopbacks:
                     - 142.101.11.11
+                  static_routes:
+                    - prefix: 13.0.0.3/32
+                      next_hops:
+                        - ip: 10.5.79.9
+                          preference: 1
+                          type: prefix
+                    - prefix: 13.0.0.4/32
+                      next_hops:
+                        - ip: 10.5.79.11
+                          preference: 1
+                          type: prefix
 
                 - node_id: 2102
                   pod_id: 2
@@ -243,6 +276,17 @@ apic:
                   router_id_as_loopback: false
                   loopbacks:
                     - 142.102.11.11
+                  static_routes:
+                    - prefix: 13.0.0.3/32
+                      next_hops:
+                        - ip: 10.5.79.15
+                          preference: 1
+                          type: prefix
+                    - prefix: 13.0.0.4/32
+                      next_hops:
+                        - ip: 10.5.79.13
+                          preference: 1
+                          type: prefix
 
               bgp_peers:
 

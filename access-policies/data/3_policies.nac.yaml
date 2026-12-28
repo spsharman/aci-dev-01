@@ -118,6 +118,7 @@ apic:
           - tech-elevate.vrf-01
           - tech-elevate.vrf-02
           - TECDCN-2491.vrf-01
+          - TECDCN-2580.vrf-01
 
       - name: vlans-allowed-to-routed-interfaces-to-N93108TC-FX3P
         routed_domains:
