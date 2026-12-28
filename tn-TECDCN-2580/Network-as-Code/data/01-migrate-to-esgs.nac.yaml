@@ -1,5 +1,5 @@
 # Notes:
-# Subnet 10.5.40.0/21. Tenant 11, AS 64812, dot1q 111.
+# Subnet 10.5.72.0/21. Tenant 11, AS 64812, dot1q 111.
 # Delta from 00: vrf-02 is the outside VRF and holds the core L3Out.
 # vrf-02 leaks 0.0.0.0/0 into vrf-01. vrf-01 leaks the three host /24s into vrf-02.
 # No Kubernetes L3Out, and no k8s ESG, contract, or match rule.
@@ -43,7 +43,7 @@ apic:
           - name: match-bridge-domain-subnets
             description: match all bridge domain subnets
             prefixes:
-              - ip: 10.5.40.0/21
+              - ip: 10.5.72.0/21
                 aggregate: true
 
       filters:
@@ -101,17 +101,17 @@ apic:
             consumers:
               - intra-vrf
           leaked_internal_subnets:
-            - prefix: 10.5.40.0/24
+            - prefix: 10.5.72.0/24
               public: true
               destinations:
                 - tenant: TECDCN-2580
                   vrf: vrf-02
-            - prefix: 10.5.41.0/24
+            - prefix: 10.5.73.0/24
               public: true
               destinations:
                 - tenant: TECDCN-2580
                   vrf: vrf-02
-            - prefix: 10.5.42.0/24
+            - prefix: 10.5.74.0/24
               public: true
               destinations:
                 - tenant: TECDCN-2580
@@ -207,7 +207,7 @@ apic:
                       port: 7
                       vlan: 111
                       svi: false
-                      ip: 10.5.47.0/31
+                      ip: 10.5.79.0/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -221,7 +221,7 @@ apic:
                       port: 8
                       vlan: 111
                       svi: false
-                      ip: 10.5.47.2/31
+                      ip: 10.5.79.2/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -235,7 +235,7 @@ apic:
                       port: 7
                       vlan: 111
                       svi: false
-                      ip: 10.5.47.4/31
+                      ip: 10.5.79.4/31
                       mtu: inherit
                       mac: 10:22:BD:F8:19:FF
                   ospf:
@@ -249,7 +249,7 @@ apic:
                       port: 8
                       vlan: 111
                       svi: false
-                      ip: 10.5.47.6/31
+                      ip: 10.5.79.6/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -326,7 +326,7 @@ apic:
                       port: 7
                       vlan: 111
                       svi: false
-                      ip: 10.5.47.8/31
+                      ip: 10.5.79.8/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -340,7 +340,7 @@ apic:
                       port: 8
                       vlan: 111
                       svi: false
-                      ip: 10.5.47.10/31
+                      ip: 10.5.79.10/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -354,7 +354,7 @@ apic:
                       port: 7
                       vlan: 111
                       svi: false
-                      ip: 10.5.47.12/31
+                      ip: 10.5.79.12/31
                       mtu: inherit
                       mac: 10:22:BD:F8:19:FF
                   ospf:
@@ -368,7 +368,7 @@ apic:
                       port: 8
                       vlan: 111
                       svi: false
-                      ip: 10.5.47.14/31
+                      ip: 10.5.79.14/31
                       mtu: inherit
                       mac: 10:12:BD:F8:19:FF
                   ospf:
@@ -379,29 +379,29 @@ apic:
               description: do not use - this is a placeholder to enable the L3out to be created for vrf-02-bgp-AS-64812
 
       bridge_domains:
-        - name: 10.5.40.0_24
+        - name: 10.5.72.0_24
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 10.5.40.1/24
+            - ip: 10.5.72.1/24
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
               scope: tenant
 
-        - name: 10.5.41.0_24
+        - name: 10.5.73.0_24
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 10.5.41.1/24
+            - ip: 10.5.73.1/24
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
               scope: tenant
 
-        - name: 10.5.42.0_24
+        - name: 10.5.74.0_24
           unknown_unicast: proxy
           vrf: vrf-01
           subnets:
-            - ip: 10.5.42.1/24
+            - ip: 10.5.74.1/24
           dhcp_labels:
             - dhcp_relay_policy: dhcp.uktme.cisco.com
               scope: tenant
@@ -410,8 +410,8 @@ apic:
         - name: 'network-segments'
           description: EPGs provide the VLAN backing for application workloads - no contracts are applied to these EPGs
           endpoint_groups:
-            - name: '10.5.40.0_24'
-              bridge_domain: '10.5.40.0_24'
+            - name: '10.5.72.0_24'
+              bridge_domain: '10.5.72.0_24'
               vmware_vmm_domains:
                 - name: hx-dev-01-vds-01
                   u_segmentation: true
@@ -420,8 +420,8 @@ apic:
                   primary_vlan: 1279
                   secondary_vlan: 1280
 
-            - name: '10.5.41.0_24'
-              bridge_domain: '10.5.41.0_24'
+            - name: '10.5.73.0_24'
+              bridge_domain: '10.5.73.0_24'
               vmware_vmm_domains:
                 - name: hx-dev-01-vds-01
                   u_segmentation: true
@@ -430,8 +430,8 @@ apic:
                   primary_vlan: 1281
                   secondary_vlan: 1282
 
-            - name: '10.5.42.0_24'
-              bridge_domain: '10.5.42.0_24'
+            - name: '10.5.74.0_24'
+              bridge_domain: '10.5.74.0_24'
               vmware_vmm_domains:
                 - name: hx-dev-01-vds-01
                   u_segmentation: true
@@ -447,11 +447,11 @@ apic:
               vrf: vrf-01
               epg_selectors:
                 - application_profile: 'network-segments'
-                  endpoint_group: 10.5.40.0_24
+                  endpoint_group: 10.5.72.0_24
                 - application_profile: 'network-segments'
-                  endpoint_group: 10.5.41.0_24
+                  endpoint_group: 10.5.73.0_24
                 - application_profile: 'network-segments'
-                  endpoint_group: 10.5.42.0_24
+                  endpoint_group: 10.5.74.0_24
               contracts:
                 consumers:
                   - epg-security-groups-permit-from-all-epgs
