@@ -133,6 +133,11 @@ apic:
         security_domains:
           - TECDCN-2491
 
+      - name: TECDCN-2580.vrf-01
+        vlan_pool: TECDCN-2580.vrf-01
+        security_domains:
+          - TECDCN-2580
+
       - name: mgmt-inb.vrf-01
 
       - name: multisite

@@ -374,6 +374,12 @@ apic:
           - from: 17
             description: tn-TECDCN-2491 L3out routed sub-interfaces to core FX switches
 
+      - name: TECDCN-2580.vrf-01
+        allocation: static
+        ranges:
+          - from: 111
+            description: tn-TECDCN-2580 L3out routed sub-interfaces to core FX switches
+
       - name: mgmt_inb
         allocation: static
         ranges:
